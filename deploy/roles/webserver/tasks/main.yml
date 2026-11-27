@@ -19,9 +19,11 @@
 
 - name: Install python packages
   become: true
-  pip: 
-    executable: pip3 
-    name: 
+  pip:
+    virtualenv: "{{ venv_path }}"
+    virtualenv_site_packages: true
+    virtualenv_command: 'python3 -m venv'
+    name:
       - numpy<2.4
       - mysql-connector-python
       - mysqlclient
@@ -40,12 +42,13 @@
       - django-crispy-forms
       - django-recaptcha
       - lz4
-    extra_args: "--break-system-packages"
 
 - name: Install more python packages
   become: true
   pip: 
-    executable: pip3 
+    virtualenv: "{{ venv_path }}"
+    virtualenv_site_packages: true
+    virtualenv_command: 'python3 -m venv'
     name: 
       - pyephem
       - MOCpy
@@ -59,7 +62,6 @@
       - hmpty
       - pillow
       - matplotlib
-    extra_args: "--break-system-packages"
 
 - name: Disable Apache
   become: true
@@ -67,41 +69,6 @@
     name: apache2
     state: stopped
     enabled: false
-
-#- name: "Install Certbot"
-#  become: true
-#  community.general.snap:
-#    name:
-#      - certbot
-#    classic: yes
-#  when: enable_letsencrypt
-
-#- name: "Get certificate"
-#  become: true
-#  command: "certbot certonly --non-interactive --apache -m {{ admin_email }} -d {{ lasair_name }}.{{ domain }} --agree-tos"
-#  register: certoutput
-#  args:
-#    creates: "/etc/letsencrypt/live/{{ lasair_name }}.{{ domain }}"
-#  when: enable_letsencrypt
-
-#- debug: var=certoutput.stdout_lines
-#  when: enable_letsencrypt
-
-#- name: Enable the Apache2 module ssl
-#  become: true
-#  community.general.apache2_module:
-#    state: present
-#    name: ssl
-#  when: enable_letsencrypt
-#  notify: restart_apache2
-
-#- name: Disable the Apache2 module ssl
-#  become: true
-#  community.general.apache2_module:
-#    state: absent
-#    name: ssl
-#  when: not enable_letsencrypt
-#  notify: restart_apache2
 
 - name: Create WSGI directory
   file:
@@ -114,7 +81,6 @@
     dest: "{{ ansible_env.HOME }}/{{ git_name }}"
     version: "{{ lasair_version }}"
 
-      
 # common/settings.py
 - import_tasks: settings.yml
 
@@ -133,42 +99,10 @@
   command:
     cmd: "{{ ansible_env.HOME }}/restart_webserver.sh"
 
-#- name: Enable Apache modules
-#  become: true
-#  apache2_module:
-#    name: "{{ item }}"
-#    state: present
-#  with_items:
-#    - rewrite
-#    - proxy
-#    - proxy_http
-#    - proxy_balancer
-#    - lbmethod_byrequests
-#  notify:
-#    - restart_apache2
-  
-#- name: Set Apache site config
-#  become: true
-#  template:
-#    src: 000-default-ssl.conf
-#    dest: /etc/apache2/sites-available/000-default.conf
-#  when: not enable_letsencrypt
-#  notify:
-#    - reload_apache2
-
-#- name: Set Apache site config
-#  become: true
-#  template:
-#    src: 000-default.conf
-#    dest: /etc/apache2/sites-available/000-default.conf
-#  when: enable_letsencrypt
-#  notify:
-#    - reload_apache2
-
 - name: Django bootstrap
   shell:
     chdir: "{{ ansible_env.HOME }}/{{ git_name }}/webserver"
-    cmd: "python3 manage.py {{ item }} --settings lasair.settings"
+    cmd: "{{ venv_path }}/bin/python3 manage.py {{ item }} --settings lasair.settings"
   environment:
           PYTHONPATH: "{{ ansible_env.HOME }}/{{ git_name }}/common/"
   with_items:
@@ -208,16 +142,8 @@
 - name: Create Django superuser
   shell:
     chdir: "{{ ansible_env.HOME }}/{{ git_name }}/webserver"
-    cmd: "python3 manage.py createsuperuser --settings lasair.settings --noinput --username su --email {{ admin_email }}"
+    cmd: "{{ venv_path }}/bin/python3 manage.py createsuperuser --settings lasair.settings --noinput --username su --email {{ admin_email }}"
   environment:
     PYTHONPATH: "{{ ansible_env.HOME }}/{{ git_name }}/common"
     DJANGO_SUPERUSER_PASSWORD: "{{ django_password }}"
   ignore_errors: true
-
-  #- name: Add default profile pic
-  #  copy:
-  #    src: default.jpg
-  #    dest: "{{ item }}"
-  #  loop:
-  #    - media/default.jpg
-  #    - media/profile_pics/default.jpg
