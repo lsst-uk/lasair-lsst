@@ -123,7 +123,12 @@ Click for <a href=https://www.windy.com/-Clouds-clouds?clouds,-36.902,-71.842,8,
                         </div>
 
                         <div class="d-flex justify-content-center">
+                            {# 2026-11-30 KWS/Claude If CDS is unavailable, use DSS2 mirror instead of Mellinger. #}
+                            {% if ALADIN_NO_CDS %}
                             <small class="text-gray-500" style="font-size:0.7em;">DSS2 color optical survey - served by the STScI MAST mirror.</small>{# 2026-11-17 KWS/Claude Use DSS2, not Mellinger when CDS is down. #}
+                            {% else %}
+                            <small class="text-gray-500" style="font-size:0.7em;">Mellinger color optical survey - Copyright 2000-2017 Axel Mellinger. All rights reserved.</small>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -166,13 +171,18 @@ Click for <a href=https://www.windy.com/-Clouds-clouds?clouds,-36.902,-71.842,8,
 
 
 
-            // 2026-11-17 KWS/Claude Use DSS2 mirror when CDS is down.
-            var imageSurvey = 'https://stpubdata.s3.us-east-1.amazonaws.com/mast/skybackgrounds/DSSColor'
 
             var aladin;
             loadAladin(ALADIN_SRC, '#aladin-lite-div').then(() => {
                 aladin = A.aladin('#aladin-lite-div', {
-                    survey: A.imageHiPS(imageSurvey, {name: 'DSS2 color (MAST mirror)', maxOrder: 9, cooFrame: 'equatorial', imgFormat: 'jpeg'}),  // 2026-11-17 KWS/Claude - Use DSS2 when CDS is down.
+                    {# 2026-11-30 KWS/Claude If CDS is down, use DSS2 mirror by default and update the copyright statement. #}
+                    {% if ALADIN_NO_CDS %}
+                    survey: A.imageHiPS('https://stpubdata.s3.us-east-1.amazonaws.com/mast/skybackgrounds/DSSColor', {name: 'DSS2 color (MAST mirror)', maxOrder: 9, cooFrame: 'equatorial', imgFormat: 'jpeg'}),  // 2026-11-17 KWS/Claude - Use DSS2 when CDS is down.
+                    hipsList: [],  // 2026-11-17 KWS/Claude Empty HiPS list for situation when CDS is down.
+                    log: false,  // 2026-11-17 KWS/Claude Don't log to CDS
+                    {% else %}
+                    survey: 'P/Mellinger/color',
+                    {% endif %}
                     fov:360,
                     cooFrame: 'ICRSd',
                     projection: 'AIT',
@@ -184,9 +194,7 @@ Click for <a href=https://www.windy.com/-Clouds-clouds?clouds,-36.902,-71.842,8,
                     showProjectionControl: false,
                     showLayersControl: false,
                     showFrame: false,
-                    showGotoControl: false,
-                    hipsList: [],  // 2026-11-17 KWS/Claude Empty HiPS list for situation when CDS is down.
-                    log: false  // 2026-11-17 KWS/Claude Don't log to CDS
+                    showGotoControl: false
                 });
 
                 for (iclass = 0; iclass < nclass; iclass++) {

@@ -229,7 +229,12 @@
     {% include 'includes/aladin_loader.html' %}
 
     <script type="text/javascript">
-        {% include "includes/widgets/widget_object_aladin.script" %}
+        {# 2026-11-30 KWS/Claude Choose what to include depending on CDS availablity. #}
+        {% if ALADIN_NO_CDS %}
+        {% include "includes/widgets/widget_object_aladin_no_cds.script" %}
+        {% else %}
+        {% include "includes/widgets/widget_object_aladin_full_cds.script" %}
+        {% endif %}
     </script>
 
     <script type="text/javascript">
