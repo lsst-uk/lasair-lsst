@@ -168,7 +168,7 @@
 - name: Django bootstrap
   shell:
     chdir: "{{ ansible_env.HOME }}/{{ git_name }}/webserver"
-    cmd: "python3 manage.py {{ item }} --settings lasair.settings"
+    cmd: "python3 manage.py {{ item }} --settings lasair.settings --noinput"
   environment:
           PYTHONPATH: "{{ ansible_env.HOME }}/{{ git_name }}/common/"
   with_items:
@@ -179,7 +179,7 @@
     - makemigrations mma_watchmap
     - makemigrations users
     - migrate --fake-initial
-    - collectstatic --noinput
+    - collectstatic
 
 - name: Create symlink for services log
   file:
