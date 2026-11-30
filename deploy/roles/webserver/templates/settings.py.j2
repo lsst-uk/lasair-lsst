@@ -54,6 +54,11 @@ SHERLOCK_SERVICE = '{{ sherlock_svc_host }}'
 # get the documentation main branch by default
 DEV_DOCS = False
 
+# 2026-11-30 KWS/Claude If CDS Strasbourg goes down, uncomment and set to True, then restart
+#                       the webserver. Aladin will then use the DSS2 MAST mirror instead of
+#                       CDS-hosted surveys. Same for home page, candidate page and mma watchmaps.
+#ALADIN_NO_CDS = False
+
 # days fo expiry of active filter/watchlist/watchmap
 ACTIVE_EXPIRE = 180  
 
