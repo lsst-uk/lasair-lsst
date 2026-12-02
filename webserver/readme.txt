@@ -2,7 +2,5 @@
 export PYTHONPATH=$PYTHONPATH:/home/ubuntu/lasair-lsst/webserver/lasair
 export PYTHONPATH=$PYTHONPATH:/home/ubuntu/lasair-lsst/common
 
-cd ~/lasair-lsst/webserver/staticfiles/
-gulp build
-cd ..
-python3 manage.py collectstatic --settings lasair.settings
+# To build the static files (npm ci, gulp build, collectstatic):
+~/lasair-lsst/webserver/build_static.sh

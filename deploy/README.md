@@ -233,8 +233,7 @@ hidden exclusion. Filters saved after this release build it themselves:
 $ cd utility && python3 check_query_syntax.py --update
 ```
 
-Then build the front-end assets (`cd webserver/staticfiles && gulp build`,
-followed by `manage.py collectstatic`) and restart the webserver.
+Then build the front-end assets with `webserver/build_static.sh` and restart the webserver. The Ansible webserver role runs this script on every deploy.
 
 ## Remove a deployment
 
