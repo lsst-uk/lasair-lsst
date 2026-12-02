@@ -86,7 +86,7 @@ Lasair serves its own copy of Aladin Lite. It does not load it from the CDS serv
 * `staticfiles/vendor/aladin-lite/<VERSION>/aladin.js`, which `gulp build` copies (task `copy:dist:vendor`)
 * `static/vendor/aladin-lite/<VERSION>/aladin.js`, which is committed and served in production
 
-Aladin Lite is not on any page by default. A template that shows a sky map includes `includes/aladin_loader.html`, then calls `loadAladin(ALADIN_SRC, '#container-id').then(...)` instead of `A.init.then(...)`. `loadAladin` (in `src/js/lasair_aladin.js`) imports the file in the background. If Aladin Lite does not load within 10 seconds, it shows a message in the container that asks the user to reload, and the rest of the page keeps working. Templates that use it today: `index.html`, `includes/widgets/widget_mma_watchmap_header.html` and `includes/widgets/widget_object_aladin.script` (object page).
+Aladin Lite is not on any page by default. A template that shows a sky map includes `includes/aladin_loader.html`, then calls `loadAladin(ALADIN_SRC, '#container-id').then(...)` instead of `A.init.then(...)`. `loadAladin` (in `src/js/lasair_aladin.js`) imports the file in the background. If Aladin Lite does not load within 10 seconds, it shows a message in the container that asks the user to reload, and the rest of the page keeps working. Templates that use it today: `index.html`, `includes/widgets/widget_mma_watchmap_header.html` and `includes/widgets/widget_object_aladin_full_cds.script` / `widget_object_aladin_no_cds.script` (object page, chosen by the `ALADIN_NO_CDS` setting).
 
 To upgrade Aladin Lite, take the `dist/aladin.js` file from the npm package. It is an ES module with the WebAssembly code included, so no other file is needed:
 
