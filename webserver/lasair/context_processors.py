@@ -23,4 +23,6 @@ def global_vars(request):
     else:
         docroot = "https://lasair-lsst.readthedocs.io/en/main"
 
-    return {'docroot': docroot, 'lasair_grafana_url': settings.LASAIR_GRAFANA_URL}
+    # 2026-11-30 KWS/Claude Get the state of the ALADIN_NO_CDS value (or return False).
+    return {'docroot': docroot, 'lasair_grafana_url': settings.LASAIR_GRAFANA_URL,
+            'ALADIN_NO_CDS': getattr(settings, 'ALADIN_NO_CDS', False)}

@@ -14,7 +14,7 @@ bandSymbols = ['circle', 'triangle-up', 'triangle-down', 'square', 'star', 'hexa
 bandColorsDark = ['#3eb7ff','#30c39f','#ff7e00', '#2af5ff','#a7f9c1','#fdc900']
 
 # HALF-WIDTH OF THE OFFSET SCATTER PLOT AXES, IN ARCSEC
-SCATTER_RANGE_ARCSEC = 4.0
+SCATTER_RANGE_ARCSEC = 2.0
 # LEGEND POSITION OF THE STANDARD-PHOTOMETRY LIGHT CURVE, IN PLOT-AREA FRACTIONS, ABOVE THE UTC TOP-AXIS TITLE
 LIGHTCURVE_LEGEND_Y_STANDARD = 1.32
 # COLOUR FOR A BAND NOT IN THE RUBIN STYLE GUIDE (THE LIGHT CURVE DEFAULT)
@@ -26,14 +26,12 @@ SCATTER_NOTE_YSHIFT = -50
 SCATTER_MARGIN_BOTTOM = 82
 # BOTTOM MARGIN THAT ONLY FITS THE X-AXIS TITLE, USED WHEN THERE IS NO NOTE
 SCATTER_MARGIN_BOTTOM_NO_NOTE = 45
-# MARGINS THAT KEEP THE SQUARE PLOT FILLING THE CARD; PLOTLY GROWS THE TOP MARGIN TO FIT THE LEGEND
-SCATTER_MARGIN_TOP = 5
+# MARGINS THAT KEEP THE SQUARE PLOT FILLING THE CARD; THE TOP MARGIN FITS HALF OF THE TOP Y TICK LABEL
+SCATTER_MARGIN_TOP = 10
 SCATTER_MARGIN_LEFT = 45
 SCATTER_MARGIN_RIGHT = 5
 # FALLBACK FIGURE HEIGHT; THE OBJECT PAGE RESIZES THE FIGURE TO THE CARD WIDTH
 SCATTER_HEIGHT = 360
-# LEGEND POSITION IN PLOT-AREA FRACTIONS: JUST ABOVE THE TOP AXIS, WHICH MAKES PLOTLY GROW THE TOP MARGIN TO FIT IT
-SCATTER_LEGEND_Y = 1.02
 # MARKER FOR A DETECTION WHOSE BAND IS NOT A RUBIN BAND
 UNKNOWN_BAND_SYMBOL = 'circle'
 SCATTER_SMALL_FONT_SIZE = 11
@@ -63,6 +61,25 @@ def flux2mag(flux):   # nanoJansky to Magnitude
     
 def mag2flux(mag):    # Magnitude to nanoJansky
     return math.pow(10.0, (31.4 - mag)/2.5)
+
+# LOG TOGGLE STYLES: DARK TEXT ON WHITE WITH A VISIBLE BORDER WHEN IDLE, BLUE WHEN THE LOG SCALE IS ON
+LOG_TOGGLE_IDLE = {"font.color": "#374151", "bgcolor": "#FFFFFF", "bordercolor": "#9CA3AF"}
+LOG_TOGGLE_ACTIVE = {"font.color": "#1E3A8A", "bgcolor": "#DBEAFE", "bordercolor": "#1E3A8A"}
+
+
+def log_toggle_style(style):
+    """*build the relayout keys that restyle the Log toggle button*
+
+    **Key Arguments:**
+
+    - ``style`` -- dict with ``font.color``, ``bgcolor`` and ``bordercolor``
+
+    **Return:**
+
+    - ``relayoutKeys`` -- the same colours keyed for ``updatemenus[0]``
+    """
+    return {f"updatemenus[0].{key}": value for key, value in style.items()}
+
 
 def object_difference_lightcurve(
     objectData,
@@ -385,11 +402,14 @@ def object_difference_lightcurve(
             dict(
                 type="buttons",
                 direction="right",
-                active=True,
-                font=dict(color="#D1D5DB"),
-                bgcolor="#6B7280",
+                # -1 MEANS NO BUTTON IS ACTIVE, WHICH MATCHES THE LINEAR AXES THE PLOT STARTS WITH
+                active=-1,
+                # THE ACTIVE LOOK IS SET BY THE RELAYOUT ARGS BELOW, NOT BY PLOTLY'S PALE HIGHLIGHT
+                showactive=False,
+                font=dict(color=LOG_TOGGLE_IDLE["font.color"]),
+                bgcolor=LOG_TOGGLE_IDLE["bgcolor"],
                 borderwidth=1,
-                bordercolor="#D1D5DB",
+                bordercolor=LOG_TOGGLE_IDLE["bordercolor"],
                 x=-0.03,  # Horizontal position (0 to 1)
                 y=1.02,  # Vertical position (above the plot)
                 xanchor="center",  # Anchor the button group at the center
@@ -398,8 +418,9 @@ def object_difference_lightcurve(
                     dict(
                         label="Log",
                         method="relayout",
-                        args=[{"yaxis.type": "linear", "yaxis2.type": "linear", "updatemenus[0].font.color": "#D1D5DB", "updatemenus[0].bgcolor": "#6B7280"}],
-                        args2=[{"yaxis.type": "log","yaxis2.type": "log","updatemenus[0].font.color": "#E11D48", "updatemenus[0].bgcolor": "#D1D5DB"}],
+                        # FIRST CLICK TURNS THE LOG SCALE ON, SECOND CLICK TURNS IT OFF
+                        args=[{"yaxis.type": "log", "yaxis2.type": "log", **log_toggle_style(LOG_TOGGLE_ACTIVE)}],
+                        args2=[{"yaxis.type": "linear", "yaxis2.type": "linear", **log_toggle_style(LOG_TOGGLE_IDLE)}],
                     ),
                 ],
             )
@@ -735,22 +756,11 @@ def apply_offset_scatter_layout(
         margin_b=SCATTER_MARGIN_BOTTOM_NO_NOTE,
         margin_l=SCATTER_MARGIN_LEFT,
         margin_r=SCATTER_MARGIN_RIGHT,
-        showlegend=True,
+        # NO LEGEND: THE BAND OF EACH POINT IS IN ITS HOVER LABEL
+        showlegend=False,
         # RA INCREASES TO THE EAST, WHICH IS ON THE LEFT OF THE SKY, SO THE X RANGE IS DISPLAYED REVERSED
         xaxis=dict(title_text="ΔRA × cos(Dec) (arcsec)", range=[limit, -limit], **axisStyle),
         yaxis=dict(title_text="ΔDec (arcsec)", range=[-limit, limit], scaleanchor="x", scaleratio=1, **axisStyle),
-        # ABOVE THE PLOT, OUTSIDE THE AXES, SO IT NEVER COVERS A DETECTION
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=SCATTER_LEGEND_Y,
-            xanchor="center",
-            x=0.5,
-            bgcolor="#E6E5E5",
-            borderwidth=4,
-            bordercolor="#E6E5E5",
-            font_size=SCATTER_SMALL_FONT_SIZE,
-        ),
         hoverlabel=dict(font_color="white", bgcolor=PLOT_LINE_COLOR, font_size=14),
     )
 

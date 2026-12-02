@@ -7,7 +7,7 @@ import ephem
 import json
 import base64
 
-sys.path.append('../common')
+sys.path.insert(0, '../common')
 from src import cutoutStore
 from src import db_connect
 import settings as lasair_settings
@@ -320,7 +320,7 @@ def distance(ra1, de1, ra2, de2):
     **Usage:**
 
     ```python
-    from lasair.apps.search import distance
+    from lasair.utils import distance
     separation = distance(ra1, de1, ra2, de2)
     ```           
     """
