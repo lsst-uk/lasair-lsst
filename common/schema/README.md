@@ -72,6 +72,11 @@ tests/unit/pipeline/filter/annotation/settings.py
 
 Now push the code changes to git.
 
+Make the `.sql` files in the new schma directory
+```
+ansible-playbook database.yaml --tags create_sql
+```
+
 With the new code in place, we update the databases:
 
 - Update the Cassandra nodes: `ssh lasair-lsst-dev-cassandranodes-0` then `cqlsh`
