@@ -45,7 +45,7 @@ def fetch_queries(fltr):
     return query_list
 
 def lightcurve_lite(alert):
-    attrList = ['psfFlux', 'psfFluxErr', 'midpointMjdTai', 'band', 'reliability']
+    attrList = ['diaSourceId', 'psfFlux', 'psfFluxErr', 'midpointMjdTai', 'band', 'reliability']
     diaSourcesList = []
     for ds in alert['diaSourcesList']:
         diaSource = {}
@@ -53,7 +53,7 @@ def lightcurve_lite(alert):
             diaSource[attr] = ds[attr]
         diaSourcesList.append(diaSource)
 
-    attrList = ['psfFlux', 'psfFluxErr', 'midpointMjdTai', 'band']
+    attrList = ['diaForcedSourceId', 'psfFlux', 'psfFluxErr', 'midpointMjdTai', 'band']
     diaForcedSourcesList = []
     for dfs in alert['diaForcedSourcesList']:
         diaForcedSource = {}
