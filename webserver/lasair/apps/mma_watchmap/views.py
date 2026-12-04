@@ -72,7 +72,8 @@ def mma_watchmap_index(request):
     listd = None
     for mw in events:
         namespace = mw['namespace']
-        event_id = ma['event_id']
+        event_id = mw['event_id']
+        params = json.loads(mw['params'])
         # build data packet
         packet = {'mw_id': mw['mw_id'],
                'event_id': event_id,
@@ -86,7 +87,7 @@ def mma_watchmap_index(request):
         # get the type with the largest probability
         if namespace == 'LVK':
             max = 0.0
-            c = mw['params']['classification']
+            c = params['classification']
             for type in ['BBH', 'BNS', 'NSBH', 'Terrestrial']:
                 if type in c and c[type] > max:
                     max = c[type]
@@ -101,11 +102,11 @@ def mma_watchmap_index(request):
 
         elif namespace == 'ICC':
             packet['mma_type'] = 'ICC:' + event_id
-            d[mw.event_id] = packet
+            d[event_id] = packet
 
         elif namespace == 'ICGB':
             packet['mma_type'] = 'ICGB:' + event_id
-            d[mw.event_id] = packet
+            d[event_id] = packet
         else:
             continue
 
@@ -124,7 +125,7 @@ def chop(x):
 
 
 def yaml2text(mw):
-    file = f'{settings.MMA_DIRECTORY}/{mw.namespace}/{mw.event_id}/{mw.version}/meta.yaml';
+    file = f'{settings.MMA_DIRECTORY}/{mw['namespace']}/{mw['event_id']}/{mw['version']}/meta.yaml';
     yaml_text = open(file).read()
     data = yaml.load(yaml_text, Loader=Loader)
     lines = dict_to_text(data)
@@ -180,10 +181,8 @@ def mma_watchmap_detail(request, mw_id):
     """
 
     # CONNECT TO DATABASE AND GET WATCHMAP
-#    msl = db_connect.remote()
-#    cursor = msl.cursor(buffered=True, dictionary=True)
-#    query = f'SELECT * from mma_events WHERE mw_id={mw_id}'
-#    cursor.execute (query)
+    msl = db_connect.remote()
+    cursor = msl.cursor(buffered=True, dictionary=True)
 
     resultCap = 100
 
@@ -300,6 +299,11 @@ ORDER BY h.dist_host DESC LIMIT {resultCap}
         messages.info(request, f"We are only displaying the first <b>{resultCap}</b> objects matched against this mma_watchmap. But don't worry! You can access all results via the <a class='alert-link' href='{apiUrl}' target='_blank'>Lasair API</a>.")
     else:
         limit = False
+
+    query = f'SELECT * from mma_events WHERE mw_id={mw_id}'
+    cursor.execute (query)
+    mma_watchmap = {}
+    mma_watchmap = cursor.fetchone()
 
     return render(request, 'mma_watchmap/mma_watchmap_detail.html', {
         'mma_watchmap': mma_watchmap,

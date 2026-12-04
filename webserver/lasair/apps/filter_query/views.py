@@ -383,7 +383,9 @@ def filter_query_create(request, mq_id=False):
         'objects': get_schema('objects', explodeSections=True),
         'objects_ext': get_schema('objects', extended=True, explodeSections=True),
         'crossmatch_tns': get_schema('crossmatch_tns', explodeSections=True),
-        'sherlock_classifications': get_schema('sherlock_classifications', explodeSections=True)
+        'sherlock_classifications': get_schema('sherlock_classifications', explodeSections=True),
+        'mma_events': get_schema('mma_events', explodeSections=True),
+        'mma_assoc': get_schema('mma_assoc', explodeSections=True),
     }
     schemas_addtional = {
         'watchlist_hits': get_schema('watchlist_hits', explodeSections=True),
