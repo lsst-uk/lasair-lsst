@@ -169,3 +169,5 @@ os:
   # Use different names for multiple deployments in the same project
   stack_name: "{{ lasair_name }}"
 
+# Schema version
+schema_version: 11_2
