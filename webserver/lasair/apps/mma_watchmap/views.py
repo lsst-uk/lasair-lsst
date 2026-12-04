@@ -2,7 +2,6 @@ from src import bad_fits
 import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import MmaWatchmap
 import tempfile
 import io
 import time
@@ -52,12 +51,16 @@ def mma_watchmap_index(request):
     ]
     ```           
     """
-    # just get the recent ones
-    mmaWatchmaps = MmaWatchmap.objects.filter(event_tai__gte=mjd_now() - settings.DAYS_AFTER_MMA)
-#    mmaWatchmaps = MmaWatchmap.objects.all()
+    events = []
+    max_tai = mjd_now() - settings.DAYS_AFTER_MMA
+    msl = db_connect.remote()
+    cursor = msl.cursor(buffered=True, dictionary=True)
+    query = f'SELECT * from mma_events WHERE event_tai > {max_tai}'
+    cursor.execute (query)
+    for row in cursor:
+        events.append(row)
 
     # how many hits for each
-    msl = db_connect.remote()
     cursor = msl.cursor(buffered=True, dictionary=True)
     query = 'SELECT mw_id, count(*) AS n FROM mma_assoc GROUP BY mw_id'
     cursor.execute(query)
@@ -67,40 +70,41 @@ def mma_watchmap_index(request):
 
     d = {}
     listd = None
-    for mw in list(mmaWatchmaps):
-        namespace = mw.namespace
+    for mw in events:
+        namespace = mw['namespace']
+        event_id = ma['event_id']
         # build data packet
-        packet = {'mw_id': mw.mw_id,
-               'event_id': mw.event_id,
-               'version': mw.version,
-               'mocimage': mw.mocimage,
-               'area90': mw.area90,
-               'event_date': mw.event_date,
-               'how_many': how_many.get(mw.mw_id, 0),
+        packet = {'mw_id': mw['mw_id'],
+               'event_id': event_id,
+               'version': mw['version'],
+               'mocimage': mw['mocimage'],
+               'area90': mw['area90'],
+               'event_date': mw['event_date'],
+               'how_many': how_many.get(mw['mw_id'], 0),
            }
 
         # get the type with the largest probability
         if namespace == 'LVK':
             max = 0.0
-            c = mw.params['classification']
+            c = mw['params']['classification']
             for type in ['BBH', 'BNS', 'NSBH', 'Terrestrial']:
                 if type in c and c[type] > max:
                     max = c[type]
                     packet['mma_type'] = namespace + ':' + type
 
             # get the latest version for each event_id
-            if mw.event_id in d:
-                if mw.version > d[mw.event_id]['version']:
-                    d[mw.event_id] = packet
+            if event_id in d:
+                if mw['version'] > d[event_id]['version']:
+                    d[event_id] = packet
             else:
-                d[mw.event_id] = packet
+                d[event_id] = packet
 
         elif namespace == 'ICC':
-            packet['mma_type'] = 'ICC:' + mw.event_id
+            packet['mma_type'] = 'ICC:' + event_id
             d[mw.event_id] = packet
 
         elif namespace == 'ICGB':
-            packet['mma_type'] = 'ICGB:' + mw.event_id
+            packet['mma_type'] = 'ICGB:' + event_id
             d[mw.event_id] = packet
         else:
             continue
@@ -176,9 +180,10 @@ def mma_watchmap_detail(request, mw_id):
     """
 
     # CONNECT TO DATABASE AND GET WATCHMAP
-    msl = db_connect.remote()
-    cursor = msl.cursor(buffered=True, dictionary=True)
-    mma_watchmap = get_object_or_404(MmaWatchmap, mw_id=mw_id)
+#    msl = db_connect.remote()
+#    cursor = msl.cursor(buffered=True, dictionary=True)
+#    query = f'SELECT * from mma_events WHERE mw_id={mw_id}'
+#    cursor.execute (query)
 
     resultCap = 100
 
