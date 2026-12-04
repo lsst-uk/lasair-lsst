@@ -340,7 +340,7 @@
   vars_files:
     - settings.yaml
   vars:
-    schema: "9_0"
+    schema: "{{ schema_version }}"
   roles:
     - lasair_cassandra
   tags: cassandra
@@ -349,7 +349,7 @@
   vars_files:
     - settings.yaml
   vars:
-    schema: "9_0"
+    schema: "{{ schema_version }}"
   roles:
     - lasair_cutoutcass
   tags: cutoutcass
