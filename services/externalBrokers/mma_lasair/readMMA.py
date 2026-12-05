@@ -57,23 +57,24 @@ def insert_mma_alert(database, namespace, dir, event_id, version):
         message = f'Skymap 90 area {area90} is too large compared with limit {settings.MMA_MAX_AREA}'
         return message
 
-    distmean = float(data['HEADER']['DISTMEAN'])
-    if distmean > settings.LVK_MAX_DISTANCE:
-        message = f'DISTMEAN {distmean} is too large compared with limit {settings.LVK_MAX_DISTANCE}'
-        return message
+    if namespace == 'LVK':
+        distmean = float(data['HEADER']['DISTMEAN'])
+        if distmean > settings.LVK_MAX_DISTANCE:
+            message = f'DISTMEAN {distmean} is too large compared with limit {settings.LVK_MAX_DISTANCE}'
+            return message
 
-    params_dict = result['params']['classification']
-    prob_ns = params_dict.get('BNS', 0) + params_dict.get('NSBH', 0)
-    if prob_ns < settings.LVK_PROB_NS:
-        message = f'Prob NS {prob_ns} is too small compared with limit {settings.LVK_PROB_NS}'
-        return message
+        params_dict = result['params']['classification']
+        prob_ns = params_dict.get('BNS', 0) + params_dict.get('NSBH', 0)
+        if prob_ns < settings.LVK_PROB_NS:
+            message = f'Prob NS {prob_ns} is too small compared with limit {settings.LVK_PROB_NS}'
+            return message
+        print(f'area {area90} distmean {distmean} prob_ns {prob_ns} far {far}')
 
     far = float(result['params']['far'])
     if far > settings.MMA_MAX_FAR:
         message = f'FAR {far} is too large compared with limit {settings.MMA_MAX_FAR}'
         return message
 
-    print(f'area {area90} distmean {distmean} prob_ns {prob_ns} far {far}')
 
     # Deal with the 3 MOCs
     moc10 = read_moc(datadir, '10')
