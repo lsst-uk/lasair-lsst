@@ -233,6 +233,7 @@
       ansible.builtin.debug:
         msg:
           - "mirrormaker: {{ mirror_info.container['State']['Status']}}"
+      when: command == "status"
     - name: Populate service facts
       ansible.builtin.service_facts:
       when: command == "status"

@@ -2,10 +2,13 @@ export APACHEPATH=/home/ubuntu/mod_wsgi
 export PORT=8080
 export PYTHONPATH="$PYTHONPATH:/home/ubuntu/lasair-lsst/common/"
 
+# BUILD BEFORE STOPPING APACHE, SO A FAILED BUILD LEAVES THE SITE RUNNING
+/home/ubuntu/lasair-lsst/webserver/build_static.sh || { echo "restart_webserver: static build failed; Apache left running" >&2; exit 1; }
+
 $APACHEPATH/apachectl stop
 sleep 5
 
-python3 manage.py collectstatic --settings lasair.settings  --noinput
+/opt/lasair_venv/bin/python3 manage.py collectstatic --settings lasair.settings  --noinput
 
 /opt/lasair_venv/bin/mod_wsgi-express setup-server \
 --user ubuntu \
