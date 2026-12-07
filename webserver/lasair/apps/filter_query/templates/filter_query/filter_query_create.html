@@ -26,15 +26,6 @@
             <div class="col-12 mb-4">
                 {% include "includes/widgets/widget_filter_creation_form.html" %}
             </div>
-            {% if display_sql %}
-                <div class="col-12 mb-4">
-                    <div class="card border-0 shadow">
-                        <div class="card-body">
-                            <p><pre><code class="language-sql">{{ display_sql }}</code></pre></p>
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
             <div class="col-12 mb-4">
                 {% if table is not None %}
                 {% include "includes/widgets/widget_objectlist_table.html" with zerotext="No objects match this filter. Change the conditions and press <b>Run Filter</b> again." table=table header="Filter Results"  desc="Here are the filtered objects, limited to "|add:limit|add:" objects" sortTable=sortTable %}
