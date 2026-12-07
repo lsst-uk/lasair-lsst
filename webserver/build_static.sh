@@ -41,6 +41,10 @@ npm ci --ignore-scripts --no-audit --no-fund
 echo "build_static: compiling assets (gulp build)"
 npx --no-install gulp build
 
+echo "build_static: adding default.jpg"
+mkdir -p "$WEBSERVER_DIR/static/img/"
+cp "$WEBSERVER_DIR/staticfiles/img/default.jpg" "$WEBSERVER_DIR/static/img/default.jpg"
+
 echo "build_static: collecting static files (collectstatic)"
 cd "$WEBSERVER_DIR"
 export PYTHONPATH="${PYTHONPATH:+$PYTHONPATH:}$REPO_DIR/common"
