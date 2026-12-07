@@ -32,3 +32,27 @@ class filter_query(models.Model):
 
     def __str__(self):
         return self.user.first_name + ' ' + self.user.last_name + ': ' + self.name
+
+""" create table
+CREATE TABLE `myqueries` (
+  `mq_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(256) DEFAULT NULL,
+  `description` varchar(4096) DEFAULT NULL,
+  `selected` varchar(4096) DEFAULT NULL,
+  `conditions` varchar(4096) DEFAULT NULL,
+  `tables` varchar(4096) DEFAULT NULL,
+  `public` tinyint(1) DEFAULT NULL,
+  `topic_name` varchar(256) DEFAULT NULL,
+  `real_sql` varchar(4096) DEFAULT NULL,
+  `date_created` datetime(6) DEFAULT NULL,
+  `date_modified` datetime(6) DEFAULT NULL,
+  `date_expire` datetime(6) DEFAULT NULL,
+  `user` int(11) DEFAULT NULL,
+  `byte_quota` int(11) DEFAULT NULL,
+  `run` int(11) DEFAULT NULL,
+  `output` int(11) DEFAULT NULL,
+  PRIMARY KEY (`mq_id`),
+  KEY `myqueries_user_f5af42e4_fk_auth_user_id` (`user`),
+  CONSTRAINT `myqueries_user_f5af42e4_fk_auth_user_id` FOREIGN KEY (`user`) REFERENCES `auth_user` (`id`)
+)
+"""

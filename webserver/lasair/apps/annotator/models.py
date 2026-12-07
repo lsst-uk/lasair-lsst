@@ -20,3 +20,19 @@ class Annotators(models.Model):
 
     def __str__(self):
         return self.user.first_name + ' ' + self.user.last_name + ': ' + self.topic
+
+""" create table
+CREATE TABLE `annotators` (
+  `topic` varchar(255) NOT NULL,
+  `description` longtext DEFAULT NULL,
+  `username` varchar(32) DEFAULT NULL,
+  `password` varchar(32) DEFAULT NULL,
+  `url` varchar(1024) DEFAULT NULL,
+  `active` int(11) DEFAULT NULL,
+  `public` int(11) DEFAULT NULL,
+  `user` int(11) DEFAULT NULL,
+  PRIMARY KEY (`topic`),
+  KEY `annotators_user_c5f0776d_fk_auth_user_id` (`user`),
+  CONSTRAINT `annotators_user_c5f0776d_fk_auth_user_id` FOREIGN KEY (`user`) REFERENCES `auth_user` (`id`)
+)
+"""
