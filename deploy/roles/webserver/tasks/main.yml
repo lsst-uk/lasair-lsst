@@ -5,6 +5,7 @@
   apt: 
     name: 
       - python3-pip
+      - python3-venv
       - apache2
       - apache2-dev
       - apache2-utils
