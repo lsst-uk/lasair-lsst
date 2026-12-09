@@ -22,7 +22,7 @@ schema = {
     },
     {
       "name": "mocimage",
-      "type": "text",
+      "type": "longtext",
       "doc": "Image of MOC file"
     },
     {
