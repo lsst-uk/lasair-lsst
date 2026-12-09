@@ -52,9 +52,9 @@ def handleDataDict(dataDict, options, logger):
         else:      print(msg)
         return None
 
-    # Skip the preliminary notices
-    if alertType == 'preliminary':
-        msg= "Skipping over this preliminary event."
+    # Skip the earlywarning preliminary retraction notices
+    if alertType.lower() in ['earlywarning', 'preliminary', 'retraction']:
+        msg= f"Skipping over this {alertType} event."
         if logger: logger.info(msg)
         else:      print(msg)
         return None
