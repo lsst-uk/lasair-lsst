@@ -279,12 +279,12 @@ def watchlist_detail(request, wl_id, action=False):
     # GRAB ALL WATCHLIST MATCHES
     query_hit = f"""
 SELECT
-h.name as "Catalogue ID", h.arcsec as "separation (arcsec)",c.cone_id, 
-o.diaObjectId, o.ra,o.decl, o.r_psfFlux, o.g_psfFlux, 
+h.name as "Catalogue ID", h.arcsec as "separation (arcsec)",
+o.diaObjectId, o.ra,o.decl, o.r_psfFlux, o.g_psfFlux,
 mjdnow()-o.lastDiaSourceMjdTai as "last detected (days ago)"
-FROM watchlist_cones AS c, watchlist_hits as h, objects AS o
-WHERE c.cone_id=h.cone_id AND h.diaObjectId=o.diaObjectId AND
-c.wl_id={wl_id} limit 1000
+FROM watchlist_hits as h, objects AS o
+WHERE h.diaObjectId=o.diaObjectId AND
+h.wl_id={wl_id} limit 1000
 """
 
     cursor.execute(query_hit)
