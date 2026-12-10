@@ -21,7 +21,7 @@ class MmaHopskotchTest(TestCase):
         '--contours'   : '10,50,90',
     }
     ret = readLVK.handleDataDict(dataDict, options, logger=None)
-    dir = '/LVK/MS260814i/20260814T080340_preliminary/'
+    dir = '/LVK/MS260814i/20260814T080340_initial/'
     expect_dir = 'sample_hopskotch_output' + dir
     actual_dir = '/tmp' + dir
 

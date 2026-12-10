@@ -68,6 +68,7 @@ def insert_mma_alert(database, namespace, dir, event_id, version):
         if prob_ns < settings.LVK_PROB_NS:
             message = f'Prob NS {prob_ns} is too small compared with limit {settings.LVK_PROB_NS}'
             return message
+        far = float(result['params']['far'])
         print(f'area {area90} distmean {distmean} prob_ns {prob_ns} far {far}')
 
     far = float(result['params']['far'])
