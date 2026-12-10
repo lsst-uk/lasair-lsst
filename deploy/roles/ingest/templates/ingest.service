@@ -10,7 +10,7 @@ ExecStartPre=/usr/bin/touch {{ ansible_env.HOME }}/lockfile
 ExecStart={{ venv_path }}/bin/python3 ingest_runner.py
 ExecStopPost=/usr/bin/rm {{ ansible_env.HOME }}/lockfile
 Restart=on-failure
-
+LimitNOFILE=4096
 
 [Install]
 WantedBy=multi-user.target
