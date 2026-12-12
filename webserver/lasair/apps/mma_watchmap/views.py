@@ -191,9 +191,9 @@ def mma_watchmap_detail(request, mw_id):
 SELECT
 o.diaObjectId, o.ra, o.decl,
 h.contour, 
-o.lastDiaSourceMjdTai as "last detected",
-h.delta_t as "delta_t",
-o.latest_psfFlux
+mjdnow()-o.lastDiaSourceMjdTai as "since last det",
+h.delta_t as "event to first det",
+flux2mag(o.latest_psfFlux) as "latest mag"
 FROM mma_assoc as h, objects AS o, mma_events AS m
 WHERE m.mw_id={mw_id} AND h.mw_id={mw_id} AND o.diaObjectId=h.diaObjectId
 AND h.dist_host is NULL
@@ -206,11 +206,11 @@ ORDER BY h.contour LIMIT {resultCap}
     newtable2 = []
     for r2 in table2:
         r = {'diaObjectId': r2['diaObjectId'],
-             'ra': r2['ra'], 'decl': r2['decl'],
+             'ra': chop(r2['ra']), 'decl': chop(r2['decl']),
              'contour': r2['contour'],
-             'last detected': r2['last detected'],
-             'delta_t': chop(r2['delta_t']),
-             'latest flux': r2['latest_psfFlux'],
+             'latest mag': r2['latest mag'],
+             'since last det': chop(r2['since last det']),
+             'event to first det': chop(r2['event to first det']),
              }
 
         newtable2.append(r)
@@ -242,10 +242,10 @@ ORDER BY h.contour LIMIT {resultCap}
 SELECT
 o.diaObjectId, o.ra, o.decl,
 h.contour, h.dist_host,
-o.lastDiaSourceMjdTai as "last detected",
-h.delta_t as "delta_t",
+mjdnow()-o.lastDiaSourceMjdTai as "since last det",
+h.delta_t as "event to first det",
 s.classification, s.distance, s.z, s.photoZ, s.photoZerr,
-o.latest_psfFlux, o.absMag,
+flux2mag(o.latest_psfFlux) as "latest mag", o.absMag,
 JSON_EXTRACT(h.params, '$.dist_mean') as dist_mean,
 JSON_EXTRACT(h.params, '$.dist_stddev') as dist_stddev
 FROM mma_assoc as h, objects AS o, sherlock_classifications AS s, mma_events AS m
@@ -261,15 +261,15 @@ ORDER BY h.dist_host DESC LIMIT {resultCap}
     newtable3 = []
     for r3 in table3:
         r = {'diaObjectId': r3['diaObjectId'],
-             'ra': r3['ra'], 'decl': r3['decl'],
+             'ra': chop(r3['ra']), 'decl': chop(r3['decl']),
              'contour': r3['contour'],
+             'latest mag': r3['latest mag'],
+             'since last det': chop(r3['since last det']),
+             'event to first det': chop(r3['event to first det']),
              'dist_host': chop(r3['dist_host']),
              'dist_mean': chop(r3['dist_mean']),
              'dist_stddev': chop(r3['dist_stddev']),
-             'last detected': r3['last detected'],
-             'delta_t': chop(r3['delta_t']),
              'Sherlock': r3['classification'],
-             'latest flux': r3['latest_psfFlux'],
              }
         if r3['z']:
             r['z'] = r3['z']
