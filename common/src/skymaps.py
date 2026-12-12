@@ -135,10 +135,14 @@ def fetch_alerts(database, gw, mjdmin=None, mjdmax=None, verbose=False):
     cursor = database.cursor(buffered=True, dictionary=True)
 
     query = 'SELECT objects.diaObjectId, firstDiaSourceMjdTai, ra, decl, best_distance '
-    query += ' FROM objects,sherlock_classifications '
-    query += ' WHERE objects.diaObjectId=sherlock_classifications.diaObjectId '
+
+#    query += ' FROM objects,sherlock_classifications '
+#    query += ' WHERE objects.diaObjectId=sherlock_classifications.diaObjectId AND '
+    query += 'FROM objects LEFT JOIN sherlock_classifications '
+    query += 'ON objects.diaObjectId=sherlock_classifications.diaObjectId WHERE '
+
     if mjdmin and mjdmax:
-        query += ' AND lastDiaSourceMjdTai BETWEEN %f AND %f' % (mjdmin, mjdmax)
+        query += ' lastDiaSourceMjdTai BETWEEN %f AND %f' % (mjdmin, mjdmax)
     cursor.execute(query)
 
     objlist = []

@@ -2,7 +2,6 @@ from src import bad_fits
 import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from .models import MmaWatchmap
 import tempfile
 import io
 import time
@@ -31,6 +30,8 @@ from .utils import make_image_of_MOC
 from lasair.utils import bytes2string, string2bytes
 sys.path.append('../common')
 
+def mjd_now():
+    return time.time() / 86400 + 40587.0
 
 @csrf_exempt
 def mma_watchmap_index(request):
@@ -50,10 +51,16 @@ def mma_watchmap_index(request):
     ]
     ```           
     """
-    mmaWatchmaps = MmaWatchmap.objects.all()
+    events = []
+    max_tai = mjd_now() - settings.DAYS_AFTER_MMA
+    msl = db_connect.remote()
+    cursor = msl.cursor(buffered=True, dictionary=True)
+    query = f'SELECT * from mma_events WHERE event_tai > {max_tai}'
+    cursor.execute (query)
+    for row in cursor:
+        events.append(row)
 
     # how many hits for each
-    msl = db_connect.remote()
     cursor = msl.cursor(buffered=True, dictionary=True)
     query = 'SELECT mw_id, count(*) AS n FROM mma_assoc GROUP BY mw_id'
     cursor.execute(query)
@@ -63,41 +70,43 @@ def mma_watchmap_index(request):
 
     d = {}
     listd = None
-    for mw in list(mmaWatchmaps):
-        namespace = mw.namespace
+    for mw in events:
+        namespace = mw['namespace']
+        event_id = mw['event_id']
+        params = json.loads(mw['params'])
         # build data packet
-        packet = {'mw_id': mw.mw_id,
-               'event_id': mw.event_id,
-               'version': mw.version,
-               'mocimage': mw.mocimage,
-               'area90': mw.area90,
-               'event_date': mw.event_date,
-               'how_many': how_many.get(mw.mw_id, 0),
+        packet = {'mw_id': mw['mw_id'],
+               'event_id': event_id,
+               'version': mw['version'],
+               'mocimage': mw['mocimage'],
+               'area90': mw['area90'],
+               'event_date': mw['event_date'],
+               'how_many': how_many.get(mw['mw_id'], 0),
            }
 
         # get the type with the largest probability
         if namespace == 'LVK':
             max = 0.0
-            c = mw.params['classification']
+            c = params['classification']
             for type in ['BBH', 'BNS', 'NSBH', 'Terrestrial']:
                 if type in c and c[type] > max:
                     max = c[type]
                     packet['mma_type'] = namespace + ':' + type
 
             # get the latest version for each event_id
-            if mw.event_id in d:
-                if mw.version > d[mw.event_id]['version']:
-                    d[mw.event_id] = packet
+            if event_id in d:
+                if mw['version'] > d[event_id]['version']:
+                    d[event_id] = packet
             else:
-                d[mw.event_id] = packet
+                d[event_id] = packet
 
         elif namespace == 'ICC':
-            packet['mma_type'] = 'ICC:' + mw.event_id
-            d[mw.event_id] = packet
+            packet['mma_type'] = 'ICC:' + event_id
+            d[event_id] = packet
 
         elif namespace == 'ICGB':
-            packet['mma_type'] = 'ICGB:' + mw.event_id
-            d[mw.event_id] = packet
+            packet['mma_type'] = 'ICGB:' + event_id
+            d[event_id] = packet
         else:
             continue
 
@@ -116,7 +125,7 @@ def chop(x):
 
 
 def yaml2text(mw):
-    file = f'{settings.MMA_DIRECTORY}/{mw.namespace}/{mw.event_id}/{mw.version}/meta.yaml';
+    file = f'{settings.MMA_DIRECTORY}/{mw['namespace']}/{mw['event_id']}/{mw['version']}/meta.yaml';
     yaml_text = open(file).read()
     data = yaml.load(yaml_text, Loader=Loader)
     lines = dict_to_text(data)
@@ -174,18 +183,17 @@ def mma_watchmap_detail(request, mw_id):
     # CONNECT TO DATABASE AND GET WATCHMAP
     msl = db_connect.remote()
     cursor = msl.cursor(buffered=True, dictionary=True)
-    mma_watchmap = get_object_or_404(MmaWatchmap, mw_id=mw_id)
 
     resultCap = 100
 
     # GRAB P2 WATCHMAP MATCHES
     query_hit = f"""
 SELECT
-o.diaObjectId, 
+o.diaObjectId, o.ra, o.decl,
 h.contour, 
-o.lastDiaSourceMjdTai as "last detected",
-h.delta_t as "delta_t",
-o.latest_psfFlux, o.ra, o.decl
+mjdnow()-o.lastDiaSourceMjdTai as "since last det",
+h.delta_t as "event to first det",
+flux2mag(o.latest_psfFlux) as "latest mag"
 FROM mma_assoc as h, objects AS o, mma_events AS m
 WHERE m.mw_id={mw_id} AND h.mw_id={mw_id} AND o.diaObjectId=h.diaObjectId
 AND h.dist_host is NULL
@@ -198,18 +206,17 @@ ORDER BY h.contour LIMIT {resultCap}
     newtable2 = []
     for r2 in table2:
         r = {'diaObjectId': r2['diaObjectId'],
+             'ra': chop(r2['ra']), 'decl': chop(r2['decl']),
              'contour': r2['contour'],
-             'last detected': r2['last detected'],
-             'delta_t': chop(r2['delta_t']),
-             'latest flux': r2['latest_psfFlux'],
+             'latest mag': r2['latest mag'],
+             'since last det': chop(r2['since last det']),
+             'event to first det': chop(r2['event to first det']),
              }
 
-        r['ra'] = chop(r2['ra'])
-        r['decl'] = chop(r2['decl'])
         newtable2.append(r)
 
     count = len(table2)
-    schema2 = ['contour', 'last detected', 't_GW', 'latest flux', 'ra', 'decl']
+    schema2 = ['contour', 'last detected', 't_GW', 'latest flux']
 
     if count == resultCap:
         limit = resultCap
@@ -233,12 +240,14 @@ ORDER BY h.contour LIMIT {resultCap}
     # GRAB P3 WATCHMAP MATCHES
     query_hit = f"""
 SELECT
-o.diaObjectId, 
+o.diaObjectId, o.ra, o.decl,
 h.contour, h.dist_host,
-o.lastDiaSourceMjdTai as "last detected",
-h.delta_t as "delta_t",
+mjdnow()-o.lastDiaSourceMjdTai as "since last det",
+h.delta_t as "event to first det",
 s.classification, s.distance, s.z, s.photoZ, s.photoZerr,
-o.latest_psfFlux, o.absMag, o.ra, o.decl 
+flux2mag(o.latest_psfFlux) as "latest mag", o.absMag,
+JSON_EXTRACT(h.params, '$.dist_mean') as dist_mean,
+JSON_EXTRACT(h.params, '$.dist_stddev') as dist_stddev
 FROM mma_assoc as h, objects AS o, sherlock_classifications AS s, mma_events AS m
 WHERE m.mw_id={mw_id} AND h.mw_id={mw_id} 
 AND o.diaObjectId=h.diaObjectId AND o.diaObjectId=s.diaObjectId
@@ -252,12 +261,15 @@ ORDER BY h.dist_host DESC LIMIT {resultCap}
     newtable3 = []
     for r3 in table3:
         r = {'diaObjectId': r3['diaObjectId'],
-             'dist_host': chop(r3['dist_host']),
+             'ra': chop(r3['ra']), 'decl': chop(r3['decl']),
              'contour': r3['contour'],
-             'last detected': r3['last detected'],
-             'delta_t': chop(r3['delta_t']),
+             'latest mag': r3['latest mag'],
+             'since last det': chop(r3['since last det']),
+             'event to first det': chop(r3['event to first det']),
+             'dist_host': chop(r3['dist_host']),
+             'dist_mean': chop(r3['dist_mean']),
+             'dist_stddev': chop(r3['dist_stddev']),
              'Sherlock': r3['classification'],
-             'latest flux': r3['latest_psfFlux'],
              }
         if r3['z']:
             r['z'] = r3['z']
@@ -273,11 +285,9 @@ ORDER BY h.dist_host DESC LIMIT {resultCap}
         else:
             r['absMag'] = ''
 
-        r['ra'] = chop(r3['ra'])
-        r['decl'] = chop(r3['decl'])
         newtable3.append(r)
 
-    schema3 = ['contour', 'last detected', 't_GW', 'Sherlock', 'latest flux', 'absMag', 'z', 'zflag', 'ra', 'decl']
+    schema3 = ['contour', 'dist_host', 'dist_mean', 'dist_stddev', 'last detected', 'delta_t', 'Sherlock', 'latest flux', 'absMag', 'z', 'zflag']
 
     if count == resultCap:
         limit = resultCap
@@ -289,6 +299,11 @@ ORDER BY h.dist_host DESC LIMIT {resultCap}
         messages.info(request, f"We are only displaying the first <b>{resultCap}</b> objects matched against this mma_watchmap. But don't worry! You can access all results via the <a class='alert-link' href='{apiUrl}' target='_blank'>Lasair API</a>.")
     else:
         limit = False
+
+    query = f'SELECT * from mma_events WHERE mw_id={mw_id}'
+    cursor.execute (query)
+    mma_watchmap = {}
+    mma_watchmap = cursor.fetchone()
 
     return render(request, 'mma_watchmap/mma_watchmap_detail.html', {
         'mma_watchmap': mma_watchmap,

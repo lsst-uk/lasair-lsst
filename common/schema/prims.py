@@ -22,6 +22,7 @@ def sql_type(primtype):
     elif primtype == 'string':   return ' varchar(16)'
     elif primtype == 'bigstring':return ' varchar(255)'
     elif primtype == 'text':     return ' text'
+    elif primtype == 'longtext': return ' longtext'
     elif primtype == 'timestamp':return ' timestamp'
     elif primtype == 'JSON':     return ' JSON'
     else: 

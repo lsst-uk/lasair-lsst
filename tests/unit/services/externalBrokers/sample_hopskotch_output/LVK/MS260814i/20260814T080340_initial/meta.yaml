@@ -1,5 +1,5 @@
 ALERT:
-  alert_type: PRELIMINARY
+  alert_type: INITIAL
   event:
     central_frequency: null
     classification:
