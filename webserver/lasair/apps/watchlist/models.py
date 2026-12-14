@@ -46,3 +46,34 @@ class Watchlist(models.Model):
 
     def __str__(self):
         return self.user.first_name + ' ' + self.user.last_name + ': ' + self.name
+
+""" create tables
+CREATE TABLE `watchlist_cones` (
+  `cone_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(32) DEFAULT NULL,
+  `ra` double DEFAULT NULL,
+  `decl` double DEFAULT NULL,
+  `radius` double DEFAULT NULL,
+  `wl_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`cone_id`),
+  KEY `watchlist_cones_wl_id_acf9a175_fk_watchlists_wl_id` (`wl_id`),
+  CONSTRAINT `watchlist_cones_wl_id_acf9a175_fk_watchlists_wl_id` FOREIGN KEY (`wl_id`) REFERENCES `watchlists` (`wl_id`)
+)
+
+
+CREATE TABLE `watchlists` (
+  `wl_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(256) DEFAULT NULL,
+  `description` longtext DEFAULT NULL,
+  `active` tinyint(1) DEFAULT NULL,
+  `public` tinyint(1) DEFAULT NULL,
+  `radius` double DEFAULT NULL,
+  `date_created` datetime(6) DEFAULT NULL,
+  `date_modified` datetime(6) DEFAULT NULL,
+  `date_expire` datetime(6) DEFAULT NULL,
+  `user` int(11) DEFAULT NULL,
+  PRIMARY KEY (`wl_id`),
+  KEY `watchlists_user_11b18323_fk_auth_user_id` (`user`),
+  CONSTRAINT `watchlists_user_11b18323_fk_auth_user_id` FOREIGN KEY (`user`) REFERENCES `auth_user` (`id`)
+)
+"""

@@ -22,3 +22,22 @@ class Watchmap(models.Model):
 
     def __str__(self):
         return self.user.first_name + ' ' + self.user.last_name + ': ' + self.name
+
+""" create table
+CREATE TABLE `areas` (
+  `ar_id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(256) DEFAULT NULL,
+  `description` longtext DEFAULT NULL,
+  `moc` longtext DEFAULT NULL,
+  `mocimage` longtext DEFAULT NULL,
+  `active` tinyint(1) DEFAULT NULL,
+  `public` tinyint(1) DEFAULT NULL,
+  `date_created` datetime(6) DEFAULT NULL,
+  `date_modified` datetime(6) DEFAULT NULL,
+  `date_expire` datetime(6) DEFAULT NULL,
+  `user` int(11) DEFAULT NULL,
+  PRIMARY KEY (`ar_id`),
+  KEY `areas_user_e2d78043_fk_auth_user_id` (`user`),
+  CONSTRAINT `areas_user_e2d78043_fk_auth_user_id` FOREIGN KEY (`user`) REFERENCES `auth_user` (`id`)
+)
+"""
