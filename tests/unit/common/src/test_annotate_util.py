@@ -50,7 +50,7 @@ class AnnotateUtilTest(unittest.TestCase):
 
                 expected_insert = """REPLACE INTO annotations (diaObjectId, topic, version, classification, explanation, classdict, url) VALUES (%s, %s, %s, %s, %s, %s, %s)', (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url')"""
                 print(mock_cursor.execute.call_args)
-                self.assertEqual(mock_cursor.execute.call_args, (expected_insert,))
+                self.assertEqual(mock_cursor.execute.call_args, expected_insert)
 
     @mock.patch('db_connect.remote')
     def test_delete_annotation(self, mock_db):
