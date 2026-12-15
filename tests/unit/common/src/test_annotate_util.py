@@ -1,3 +1,4 @@
+import json
 import context
 import annotate_util
 import unittest
@@ -35,18 +36,22 @@ class AnnotateUtilTest(unittest.TestCase):
         mock_db.return_value = mock_msl
         mock_msl.cursor.return_value = mock_cursor
 
-        # ACT
-        annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', {}, 'test_url')
+        # ACT # ASSERT
+        cl = {'banana':2}
+        classdict_values = [
+            cl,                           # dict
+            json.dumps(cl),               # json string
+            json.dumps(json.dumps(cl)),   # double json string
+            json.dumps(cl).encode(),      # bytes
+        ]
+        for classdict in classdict_values:
+            with self.subTest(classdict=classdict):
+                annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', classdict, 'test_url')
 
-        # ASSERT
-        expected_insert = (
-            'REPLACE INTO annotations ('
-            'diaObjectId, topic, version, classification, explanation, classdict, url'
-            ') VALUES (%s, %s, %s, %s, %s, %s, %s)'
-        )
-        mock_cursor.execute.assert_any_call(
-            expected_insert,
-            (123, 'test_topic', 'v1', 'test_class', 'expl', '{}', 'test_url'))
+                expected_insert = """
+                'REPLACE INTO annotations (diaObjectId, topic, version, classification, explanation, classdict, url) VALUES (%s, %s, %s, %s, %s, %s, %s)', (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url')"""
+#                print(mock_cursor.execute.call_args)
+                self.assertEqual(mock_cursor.execute.call_args, (expected_insert,))
 
     @mock.patch('db_connect.remote')
     def test_delete_annotation(self, mock_db):
