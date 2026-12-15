@@ -47,6 +47,7 @@ if __name__ == "__main__":
     diaObjectId = get_diaObjectId()
 
     endpoint = f"https://api.{settings.LASAIR_URL}/api"
+    endpoint = f"https://{settings.LASAIR_URL}/api"
     print(f'using {endpoint}')
     L = lasair_client(settings.API_TOKEN, endpoint=endpoint)
 
@@ -72,21 +73,21 @@ if __name__ == "__main__":
     found_banana = get_banana(L, ann_topic)
     right2 = (found_banana == inserted_banana)
 
-#    classdict = '{"banana":2, "mango"=4}'   # string of bad json
-#    try:
-#        ret = L.annotate( ann_topic, diaObjectId, 'orange',
-#            version='0.1', explanation='', 
-#            classdict=classdict, url='')
-#        right3 = False
-#    except Exception as e:
-#        print("Bad JSON string", str(e))
-#        right3 = True
+    classdict = '{"banana":2, "mango"=4}'   # string of bad json
+    try:
+        ret = L.annotate( ann_topic, diaObjectId, 'orange',
+            version='0.1', explanation='', 
+            classdict=classdict, url='')
+        right3 = False
+    except Exception as e:
+        print("Bad JSON string", str(e))
+        right3 = True
 
     # Finally clean up
     print('deleting annotator, annotations')
     delete_annotator(ann_topic)
 
-    if right1 and right2:
+    if right1 and right2 and right3:
         print('passed test')
         exit(0)
     else:
