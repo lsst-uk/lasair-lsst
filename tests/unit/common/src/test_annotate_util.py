@@ -48,8 +48,7 @@ class AnnotateUtilTest(unittest.TestCase):
             with self.subTest(classdict=classdict):
                 annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', classdict, 'test_url')
 
-                expected_insert = """
-                'REPLACE INTO annotations (diaObjectId, topic, version, classification, explanation, classdict, url) VALUES (%s, %s, %s, %s, %s, %s, %s)', (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url')"""
+                expected_insert = """REPLACE INTO annotations (diaObjectId, topic, version, classification, explanation, classdict, url) VALUES (%s, %s, %s, %s, %s, %s, %s)', (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url')"""
                 print(mock_cursor.execute.call_args)
                 self.assertEqual(mock_cursor.execute.call_args, (expected_insert,))
 
