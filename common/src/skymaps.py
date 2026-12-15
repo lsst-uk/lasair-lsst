@@ -128,7 +128,7 @@ def get_skymap_hits(database, namespace, mma_event, mjdmin=None, mjdmax=None, ve
         print('get_skymap_hits: got %d' % len(skymaphits['diaObjectId']))
     return skymaphits
 
-def make_query(mjdmin, mjdmax):
+def make_query(mjdmin=None, mjdmax=None):
     query = 'SELECT objects.diaObjectId, firstDiaSourceMjdTai, ra, decl, best_distance '
     query += 'FROM objects LEFT JOIN sherlock_classifications '
     query += 'ON objects.diaObjectId=sherlock_classifications.diaObjectId '
