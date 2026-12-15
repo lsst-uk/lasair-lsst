@@ -128,21 +128,25 @@ def get_skymap_hits(database, namespace, mma_event, mjdmin=None, mjdmax=None, ve
         print('get_skymap_hits: got %d' % len(skymaphits['diaObjectId']))
     return skymaphits
 
+def make_query(mjdmin, mjdmax):
+    query = 'SELECT objects.diaObjectId, firstDiaSourceMjdTai, ra, decl, best_distance '
+    query += 'FROM objects LEFT JOIN sherlock_classifications '
+    query += 'ON objects.diaObjectId=sherlock_classifications.diaObjectId '
+
+    if mjdmin and mjdmax is None:
+        query += ' WHERE lastDiaSourceMjdTai > %f ' % mjdmin
+    if mjdmin is None and mjdmax:
+        query += ' WHERE lastDiaSourceMjdTai < %f ' % mjdmax
+    if mjdmin and mjdmax:
+        query += ' WHERE lastDiaSourceMjdTai BETWEEN %f AND %f ' % (mjdmin, mjdmax)
+    return query
+
 def fetch_alerts(database, gw, mjdmin=None, mjdmax=None, verbose=False):
     """ Fetch optical alerts and sherlock to check against skymaps
         between two times
     """
     cursor = database.cursor(buffered=True, dictionary=True)
-
-    query = 'SELECT objects.diaObjectId, firstDiaSourceMjdTai, ra, decl, best_distance '
-
-#    query += ' FROM objects,sherlock_classifications '
-#    query += ' WHERE objects.diaObjectId=sherlock_classifications.diaObjectId AND '
-    query += 'FROM objects LEFT JOIN sherlock_classifications '
-    query += 'ON objects.diaObjectId=sherlock_classifications.diaObjectId WHERE '
-
-    if mjdmin and mjdmax:
-        query += ' lastDiaSourceMjdTai BETWEEN %f AND %f' % (mjdmin, mjdmax)
+    query = make_query(mjdmin, mjdmax)
     cursor.execute(query)
 
     objlist = []

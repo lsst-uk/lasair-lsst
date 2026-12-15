@@ -45,7 +45,7 @@ def handleDataDict(dataDict, options, logger):
     else:      print(msg)
 
     # Act on all events with the right prefix.
-    # S is the real thing, MS is mock, TS is test
+    # S is the real thing, MS is mock
     if '--event_prefix' in options and not superEventId.startswith(options['--event_prefix']):
         msg= "Skipping over this event."
         if logger: logger.info(msg)
