@@ -91,7 +91,7 @@ class AnnotationFilter(Filter):
                 annotation['explanation'].replace("'", "\\'"),
                 annotation['classdict'],
                 annotation['url'])
-        except mysql.connector.errors.Error as e:
+        except (mysql.connector.errors.Error, ValueError) as e:
             self.log.error(f'Error inserting annotation: {str(e)}')
             return 0
         return 1

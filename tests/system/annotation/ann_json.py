@@ -22,6 +22,18 @@ import settings
 sys.path.append('../../../common/src')
 import annotate_util
 
+def get_banana(L, ann_topic):
+    selected = f"objects.diaObjectId, JSON_EXTRACT({ann_topic}.classdict, '$.banana') AS banana"
+    tables = f"objects, annotator:{ann_topic}"
+    conditions = ""
+    clist = L.query(selected, tables, conditions, limit=10)
+    if len(clist) > 0:
+        for c in clist:
+            print(c)
+        return int(c['banana'])
+    else:
+        return -99   # failed to find it
+
 if __name__ == "__main__":
     args = docopt(__doc__)
     username = 'su'
@@ -35,21 +47,31 @@ if __name__ == "__main__":
     diaObjectId = get_diaObjectId()
 
     endpoint = f"https://api.{settings.LASAIR_URL}/api"
+    endpoint = f"https://{settings.LASAIR_URL}/api"
+    print(f'using {endpoint}')
     L = lasair_client(settings.API_TOKEN, endpoint=endpoint)
 
-    classdict = {'banana':2, 'mango':4}   # python dict
+    print("\nrunning with classdict")
+    inserted_banana = 2
+    classdict = {'banana':inserted_banana, 'mango':4}   # python dict
     ret = L.annotate( ann_topic, diaObjectId, 'apple',
         version='0.1', explanation='', 
         classdict=classdict, url='')
-    print("dict --> ", ret)
-    right1 = (ret['status'] == 'success')
+    print('sleep 60 to make sure the annotation has been processed')
+    time.sleep(60)
+    found_banana = get_banana(L, ann_topic)
+    right1 = (found_banana == inserted_banana)
 
-    classdict = '{"banana":2, "mango":4}'   # string of valid json
+    print("\nrunning with string classdict")
+    inserted_banana = 3
+    classdict = '{"banana":%d, "mango":5}' % inserted_banana   # string of valid json
     ret = L.annotate( ann_topic, diaObjectId, 'pear',
         version='0.1', explanation='', 
         classdict=classdict, url='')
-    print("good json string -->", ret)
-    right2 = (ret['status'] == 'success')
+    print('sleep 60 to make sure the annotation has been processed')
+    time.sleep(60)
+    found_banana = get_banana(L, ann_topic)
+    right2 = (found_banana == inserted_banana)
 
     classdict = '{"banana":2, "mango"=4}'   # string of bad json
     try:
@@ -60,20 +82,6 @@ if __name__ == "__main__":
     except Exception as e:
         print("Bad JSON string", str(e))
         right3 = True
-
-#    selected = "objects.diaObjectId"
-#    tables = f"objects, annotator:{ann_topic}"
-#    conditions = f"JSON_EXTRACT({ann_topic}.classdict, '$.banana') > 1"
-#    for niter in range(10):
-#        c = L.query(selected, tables, conditions, limit=10)
-#        print(c)
-#        if len(c) > 0:
-#            success = True
-#            break
-#        print('waiting')
-#        time.sleep(10)
-#    else:
-#        success = False
 
     # Finally clean up
     print('deleting annotator, annotations')

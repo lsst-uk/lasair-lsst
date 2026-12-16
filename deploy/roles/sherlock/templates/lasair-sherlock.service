@@ -9,6 +9,7 @@ WorkingDirectory={{ ansible_env.HOME }}/{{ git_name}}/pipeline/sherlock
 ExecStart={{ venv_path }}/bin/python3 sherlock_runner.py --nprocess=2
 Restart=on-failure
 RestartSec=60
+LimitNOFILE=4096
 
 [Install]
 WantedBy=multi-user.target

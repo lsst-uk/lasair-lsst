@@ -96,10 +96,18 @@ def insert_annotation_db(diaObjectId: int, topic: str, classification: str,
         msl = db_connect.remote()
     cursor = msl.cursor(buffered=True, dictionary=True)
 
+    if isinstance(classdict, (bytes, bytearray)):
+        classdict = classdict.decode()
+    while isinstance(classdict, str):      # unwrap JSON text, however many layers
+        classdict = json.loads(classdict)
+    if not isinstance(classdict, dict):
+        raise ValueError('classdict must be a JSON object, got %s' % type(classdict).__name__)
+    classdict_json = json.dumps(classdict)
+
     queryi = 'REPLACE INTO annotations ('
     queryi += 'diaObjectId, topic, version, classification, explanation, classdict, url'
     queryi += ') VALUES (%s, %s, %s, %s, %s, %s, %s)'
-    paramsi = (diaObjectId, topic, version, classification, explanation, json.dumps(classdict), url)
+    paramsi = (diaObjectId, topic, version, classification, explanation, classdict_json, url)
 
     if verbose: print(queryi, paramsi)
     cursor.execute(queryi, paramsi)

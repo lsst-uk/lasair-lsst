@@ -1,3 +1,4 @@
+import json
 import context
 import annotate_util
 import unittest
@@ -27,18 +28,15 @@ class AnnotateUtilTest(unittest.TestCase):
         pass
 
     @mock.patch('db_connect.remote')
-    def test_insert_annotation_db(self, mock_db):
-        """Test insert_annotation_db function"""
-        # ARRANGE
+    def test_insert_annotation_db_dict(self, mock_db):
+        """Test insert_annotation_db function with dict"""
+        cl = {'banana':2}
         mock_msl = MagicMock()
         mock_cursor = MagicMock()
         mock_db.return_value = mock_msl
         mock_msl.cursor.return_value = mock_cursor
-
-        # ACT
-        annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', {}, 'test_url')
-
-        # ASSERT
+        annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', \
+                cl, 'test_url')
         expected_insert = (
             'REPLACE INTO annotations ('
             'diaObjectId, topic, version, classification, explanation, classdict, url'
@@ -46,7 +44,67 @@ class AnnotateUtilTest(unittest.TestCase):
         )
         mock_cursor.execute.assert_any_call(
             expected_insert,
-            (123, 'test_topic', 'v1', 'test_class', 'expl', '{}', 'test_url'))
+            (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url'))
+
+    @mock.patch('db_connect.remote')
+    def test_insert_annotation_db_string(self, mock_db):
+        """Test insert_annotation_db function with string"""
+        cl = {'banana':2}
+        cl = json.dumps(cl)
+        mock_msl = MagicMock()
+        mock_cursor = MagicMock()
+        mock_db.return_value = mock_msl
+        mock_msl.cursor.return_value = mock_cursor
+        annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl',\
+                cl, 'test_url')
+        expected_insert = (
+            'REPLACE INTO annotations ('
+            'diaObjectId, topic, version, classification, explanation, classdict, url'
+            ') VALUES (%s, %s, %s, %s, %s, %s, %s)'
+        )
+        mock_cursor.execute.assert_any_call(
+            expected_insert,
+            (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url'))
+
+    @mock.patch('db_connect.remote')
+    def test_insert_annotation_db_string_string(self, mock_db):
+        """Test insert_annotation_db function with string string"""
+        cl = {'banana':2}
+        cl = json.dumps(json.dumps(cl))
+        mock_msl = MagicMock()
+        mock_cursor = MagicMock()
+        mock_db.return_value = mock_msl
+        mock_msl.cursor.return_value = mock_cursor
+        annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', \
+                cl , 'test_url')
+        expected_insert = (
+            'REPLACE INTO annotations ('
+            'diaObjectId, topic, version, classification, explanation, classdict, url'
+            ') VALUES (%s, %s, %s, %s, %s, %s, %s)'
+        )
+        mock_cursor.execute.assert_any_call(
+            expected_insert,
+            (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url'))
+
+    @mock.patch('db_connect.remote')
+    def test_insert_annotation_db_bytes(self, mock_db):
+        """Test insert_annotation_db function with bytes"""
+        cl = {'banana':2}
+        cl = json.dumps(cl).encode()
+        mock_msl = MagicMock()
+        mock_cursor = MagicMock()
+        mock_db.return_value = mock_msl
+        mock_msl.cursor.return_value = mock_cursor
+        annotate_util.insert_annotation_db(123, 'test_topic', 'test_class', 'v1', 'expl', \
+                cl, 'test_url')
+        expected_insert = (
+            'REPLACE INTO annotations ('
+            'diaObjectId, topic, version, classification, explanation, classdict, url'
+            ') VALUES (%s, %s, %s, %s, %s, %s, %s)'
+        )
+        mock_cursor.execute.assert_any_call(
+            expected_insert,
+            (123, 'test_topic', 'v1', 'test_class', 'expl', '{"banana": 2}', 'test_url'))
 
     @mock.patch('db_connect.remote')
     def test_delete_annotation(self, mock_db):

@@ -63,9 +63,7 @@ Keep a note of these, you will need them when deploying to production.
 
 Finally, change the `SCHEMA_VERSION` in several places:
 ```
-deploy/common/settings.py.j2
-deploy/deploy.yaml
-deploy/database.yaml
+deploy/settings.yaml
 tests/system/system_test_settings.yaml
 tests/unit/pipeline/filter/annotation/settings.py
 ```

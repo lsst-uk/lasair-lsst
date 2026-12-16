@@ -38,7 +38,7 @@ class lightcurve_fetcher():
 
         # fetch the diaForcedSources from Cassandra
         if lite:
-            query = 'SELECT "midpointMjdTai", "band", "psfFlux", "psfFluxErr" '
+            query = 'SELECT "diaForcedSourceId", "midpointMjdTai", "band", "psfFlux", "psfFluxErr" '
         else:
             query = 'SELECT * '
         query += 'from diaForcedSources where "diaObjectId" = %s' % diaObjectId
