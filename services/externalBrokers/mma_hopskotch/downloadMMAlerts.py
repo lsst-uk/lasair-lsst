@@ -14,7 +14,7 @@ Options:
   --directory=<directory>           Directory to where the maps and MOCs will be written, default from settings1
   --contours=<contours>             MOC contours separated by commas,  no spaces [default: 10,50,90]
   --logfile=<logfile>               log file [default: stdout]
-  --event_prefix=<event_prefix>     Requires the event_id to start with this string (S or MS for LVK)
+  --event_prefix=<event_prefix>     Requires the event_id to start with this string (S or MS for LVK) [default: S]
   --earliest                        Start from the earliest message in the queue. (Default is the latest.)
 """
 import sys
@@ -68,6 +68,8 @@ def listen(options):
     else:
         logger.error(f'Unknown event namespace {options['--namespace']}. Exiting')
         sys.exit()
+
+    logger.info(f'Reading event type {options["--event_prefix"]} from stream')
 
     # set up hopskotch
     scimma_auth_username = settings.SCIMMA_AUTH_USERNAME

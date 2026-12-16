@@ -258,7 +258,6 @@ if __name__=="__main__":
     dataDict = json.loads(open(indata).read())
     dataDict['event']['skymap'] = open(skymap, 'rb').read()
     options = {
-        '--superevents': False,
         '--directory'  : outdir,
         '--contours'   : '10,50,90',
     }
