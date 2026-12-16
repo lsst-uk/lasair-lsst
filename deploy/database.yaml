@@ -313,6 +313,7 @@
         - "watchlist_hits"
         - "annotations"
         - "mma_assoc"
+        - "mma_events"
   tags: create_sql
 
 - hosts: db,backend_db[0]
