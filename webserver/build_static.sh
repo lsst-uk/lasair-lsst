@@ -18,9 +18,10 @@
 
 set -euo pipefail
 
+PYTHON_VENV="/opt/lasair_venv"
 WEBSERVER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(dirname "$WEBSERVER_DIR")"
-PYTHON="${PYTHON:-python3}"
+PYTHON="${PYTHON:-$PYTHON_VENV/bin/python3}"
 
 die() {
     echo "build_static: $*" >&2
@@ -39,6 +40,10 @@ npm ci --ignore-scripts --no-audit --no-fund
 
 echo "build_static: compiling assets (gulp build)"
 npx --no-install gulp build
+
+echo "build_static: adding default.jpg"
+mkdir -p "$WEBSERVER_DIR/static/img/"
+cp "$WEBSERVER_DIR/staticfiles/img/default.jpg" "$WEBSERVER_DIR/static/img/default.jpg"
 
 echo "build_static: collecting static files (collectstatic)"
 cd "$WEBSERVER_DIR"
