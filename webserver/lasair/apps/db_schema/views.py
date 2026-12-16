@@ -25,6 +25,8 @@ def schema_index(request):
         '<annotator>': get_schema('annotations'),
         'watchlist_hits': get_schema('watchlist_hits'),
         'objects_ext': get_schema('objects', extended=True),
+        'mma_events': get_schema('mma_events'),
+        'mma_assoc': get_schema('mma_assoc'),
     }
 
     return render(request, 'db_schema/schema_index.html', {'schemas': schemas})

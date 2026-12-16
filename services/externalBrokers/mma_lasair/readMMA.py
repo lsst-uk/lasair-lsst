@@ -3,13 +3,9 @@ Checks the directory of MMA alerts for those we haven't seen before
 then tries to insert it into the database
 
 Usage:
-    readLVK.py [--minmjd=minmjd]
-              [--maxmjd=maxmjd]
-              [--namespace=namespace]
+    readLVK.py [--namespace=namespace]
 
 Options:
-    --minmjd=minmjd         Choose all skymaps older than this MJD
-    --maxmjd=maxmjd         Choose all skymaps younger than this MJD
     --namespace=namespace   LVK or ICC or ICGB
 """
 import os, sys
@@ -33,8 +29,9 @@ sys.path.append('../../../common')
 import settings
 from src import db_connect, skymaps
 
-def insert_mma_alert(database, namespace, dir, event_id, version):
+def insert_mma_event(database, namespace, dir, event_id, version):
     """ Deals with a given skymap
+        Returns message if not ingested, else returns empty string
     """
     # open the meta.yaml file
     datadir = '%s/%s/%s' % (dir, event_id, version)
@@ -52,6 +49,29 @@ def insert_mma_alert(database, namespace, dir, event_id, version):
     area10 = data['EXTRA']['area10']
     area50 = data['EXTRA']['area50']
     area90 = data['EXTRA']['area90']
+    if area90 > settings.MMA_MAX_AREA:
+        message = f'Skymap 90 area {area90} is too large compared with limit {settings.MMA_MAX_AREA}'
+        return message
+
+    if namespace == 'LVK':
+        distmean = float(data['HEADER']['DISTMEAN'])
+        if distmean > settings.LVK_MAX_DISTANCE:
+            message = f'DISTMEAN {distmean} is too large compared with limit {settings.LVK_MAX_DISTANCE}'
+            return message
+
+        params_dict = result['params']['classification']
+        prob_ns = params_dict.get('BNS', 0) + params_dict.get('NSBH', 0)
+        if prob_ns < settings.LVK_PROB_NS:
+            message = f'Prob NS {prob_ns} is too small compared with limit {settings.LVK_PROB_NS}'
+            return message
+        far = float(result['params']['far'])
+        print(f'area {area90} distmean {distmean} prob_ns {prob_ns} far {far}')
+
+    far = float(result['params']['far'])
+    if far > settings.MMA_MAX_FAR:
+        message = f'FAR {far} is too large compared with limit {settings.MMA_MAX_FAR}'
+        return message
+
 
     # Deal with the 3 MOCs
     moc10 = read_moc(datadir, '10')
@@ -94,6 +114,8 @@ def insert_mma_alert(database, namespace, dir, event_id, version):
             'version'  : version,
             'mw_id'    : last_mw_id,
         }
+    minmjd = event_tai - settings.DAYS_BEFORE_MMA
+    maxmjd = event_tai + settings.DAYS_AFTER_MMA
     skymaphits = skymaps.get_skymap_hits(database, namespace, event, minmjd, maxmjd, verbose)
     nhits = len(skymaphits['diaObjectId'])
     if nhits > 0:
@@ -112,7 +134,7 @@ def get_ra_dec(skymap_filename):
     ra, dec = ah.healpix_to_lonlat(ipix, nside, order='nested')
     return (ra.deg, dec.deg)
 
-def handle_event(database, namespace, dir, event_id, minmjd, maxmjd, verbose=False):
+def handle_event(database, namespace, dir, event_id, verbose=False):
     nhits = 0
     ningested = 0
     for version in os.listdir(dir+'/'+event_id):
@@ -121,11 +143,10 @@ def handle_event(database, namespace, dir, event_id, minmjd, maxmjd, verbose=Fal
             # Set done flag so we dont come back
             setDone(dir, event_id, version)
             message = ''
-#            try:
-            if 1:
-                message = insert_mma_alert(database, namespace, dir, event_id, version)
-#            except Exception as e:
-#                print('Error inserting mma alert in database' + str(e))
+            try:
+                message = insert_mma_event(database, namespace, dir, event_id, version)
+            except Exception as e:
+                print('Error inserting mma alert in database' + str(e))
 
             # message says why it was rejected
             if len(message) == 0:
@@ -207,12 +228,6 @@ if __name__ == "__main__":
     args = docopt(__doc__)
 #    print(args)
 
-    if args['--maxmjd']: maxmjd = float(args['--maxmjd'])
-    else:                maxmjd = skymaps.mjdnow()
-
-    if args['--minmjd']: minmjd = float(args['--minmjd'])
-    else:                minmjd = maxmjd - settings.MMA_ACTIVE_DAYS
-
     if args['--namespace']: namespace = args['--namespace']
     else:                   namespace = 'LVK'
     print('Using namespace', namespace)
@@ -236,5 +251,5 @@ if __name__ == "__main__":
     ningested = 0
     for file in sorted(os.listdir(dir)):
         event_id = file
-        ningested += handle_event(database, namespace, dir, event_id, minmjd, maxmjd, verbose)
+        ningested += handle_event(database, namespace, dir, event_id, verbose)
     print(ningested, 'event versions ingested')

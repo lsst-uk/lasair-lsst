@@ -121,18 +121,24 @@
                                     <td><a href={{ object.url }}>url</a></td>
 
                                 {% elif key in 'decl' %}
-                                    <td>{{object|keyvalue:key|floatformat:6 }}</td>
+                                    <td>{{object|keyvalue:key|floatformat:2 }}</td>
                                 {% elif key in 'ra' %}
-                                    <td>{{object|keyvalue:key|floatformat:5 }}</td>
+                                    <td>{{object|keyvalue:key|floatformat:2 }}</td>
                                 {% elif 'mjd' in key %}
-                                    <td>{{object|keyvalue:key|floatformat:4 }}</td>
+                                    <td>{{object|keyvalue:key|floatformat:2 }}</td>
                                 {% elif 'mag' in key %}
-                                    <td>{{ object|keyvalue:key|floatformat:3 }}</td>
+                                    <td>{{ object|keyvalue:key|floatformat:2 }}</td>
                                 
                                 {% elif 'last detected' in key %}
                                     <td>{{object|keyvalue:key|floatformat:1 }}</td>
                                 {% elif key in 'UTC' %}
                                     <td data-type="date" data-format="YYYY-MMM-DD hh:mm:ss">{{object|keyvalue:key }} UTC</td>
+			        {% elif key == 'tns_name' %}
+				    {% if object.tns_name %}
+                                    <td><a href=https://www.wis-tns.org/search?name={{ object.tns_name }}>{{ object.tns_name }}</a></td>
+				    {% else %}
+				    <td></td>
+				    {% endif %}
                                 {% elif key in 'classdict' %}
                                     <td><code>{{object|keyvalue:key }}</code></td>
                                 {% elif object|keyvalue:key|is_float %}

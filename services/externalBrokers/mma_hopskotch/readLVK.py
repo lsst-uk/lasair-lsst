@@ -35,7 +35,6 @@ def handleDataDict(dataDict, options, logger):
 
     # used to throttle the numbers
     superEventId = dataDict['superevent_id']
-    eventType = superEventId[0] # M, T or S
 
     alertTimeStamp = dataDict['time_created'].replace(' ','T').replace('Z','').replace(':','').replace('-','')
     alertType = dataDict['alert_type'].lower()
@@ -45,9 +44,17 @@ def handleDataDict(dataDict, options, logger):
     if logger: logger.info(msg)
     else:      print(msg)
 
-    # Act on all events unless we only want superevents. Need to think about the logic!
-    if eventType != 'S' and options['--superevents']:
+    # Act on all events with the right prefix.
+    # S is the real thing, MS is mock
+    if '--event_prefix' in options and not superEventId.startswith(options['--event_prefix']):
         msg= "Skipping over this event."
+        if logger: logger.info(msg)
+        else:      print(msg)
+        return None
+
+    # Skip the earlywarning preliminary retraction notices
+    if alertType.lower() in ['earlywarning', 'preliminary', 'retraction']:
+        msg= f"Skipping over this {alertType} event."
         if logger: logger.info(msg)
         else:      print(msg)
         return None
@@ -251,7 +258,6 @@ if __name__=="__main__":
     dataDict = json.loads(open(indata).read())
     dataDict['event']['skymap'] = open(skymap, 'rb').read()
     options = {
-        '--superevents': False,
         '--directory'  : outdir,
         '--contours'   : '10,50,90',
     }

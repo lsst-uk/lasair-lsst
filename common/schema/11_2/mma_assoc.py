@@ -1,5 +1,5 @@
 schema = {
-  "name": "mma_area_hits",
+  "name": "mma_assoc",
   "version": "1.0",
   "fields": [
     {

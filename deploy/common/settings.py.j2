@@ -174,11 +174,15 @@ SCIMMA_AUTH_PASSWORD = '{{ settings.scimma_auth_password }}'
 HOPSKOTCH_GROUP_ID   = '004'
 MMA_DIRECTORY        = '/mnt/cephfs/lasair/mma'
 
-# Multimessenger events are active for this many days after the event
-MMA_ACTIVE_DAYS         = 21
-
-# specific for LVK events
-LVK_BBH_MAX_AREA        = 300
+# Controlling the MMA events and associations
+MMA_ACTIVE_DAYS     = 21   # Events are active for this many days after
+MMA_MAX_AREA        = 1000 # Max area in sq deg of acceptable events
+MMA_MAX_FAR         = 100  # Min false alarm rate for acceptable events
+DAYS_BEFORE_MMA     = 7    # Days before event for association
+DAYS_AFTER_MMA      = 21   # Days after event for association
+# These for LVK events only
+LVK_MAX_DISTANCE    = 1000 # Max distance in Mpc of acceptable LVK events
+LVK_PROB_NS         = 0.5  # Min prob of BNS/NSBH for LVK events
 
 # Proxy annotators 
 ##################

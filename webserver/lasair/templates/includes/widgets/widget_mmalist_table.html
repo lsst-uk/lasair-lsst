@@ -51,9 +51,15 @@
     <div class="card-body pt-0">
         <div class="col-12 px-4">
                 <small class="text-gray-500">
-	This table shows LSST alerts after the alert time that are in the 90% contour 
-	of the skymap and have an associated host galaxy in Sherlock, with distance or 
-	redshift estimate.  They are ordered by 3D skymap probablity density, and shown with white circles above.
+	This table shows Rubin alerts after the alert time that are in the 90% contour 
+	of the skymap, in the event time window, and have an associated host galaxy in Sherlock, 
+	with distance estimate; these are shown with white circles above.
+	"contour" is skymap contour (lowest is best), 
+	"latest mag" is the difference magnitude (if the difference flux is positive),
+	"since last det" is the time in days since the last Rubin deteciton of the object,
+	"event to first det" is the time in days from the event to the first Rubin detection,
+	"dist_host" is the distance in Mpc of the host galaxy,
+	"dist_mean" and "dist_stdev" is the LVK distance estimation.
                 </small>
 	</div>
 
@@ -110,9 +116,12 @@
     <div class="card-body pt-0">
         <div class="col-12 px-4">
                 <small class="text-gray-500">
-	This table shows LSST alerts after the alert time that are in the 90% contour 
-	of the skymap and do NOT have an associated host galaxy in Sherlock. 
-	They are ordered by 2D skymap probability density, and shown with green circles above.
+	This table shows Rubin alerts after the alert time that are in the 90% contour 
+	of the skymap and and event time window and do NOT have an associated host galaxy in Sherlock. 
+	"contour" is skymap contour (lowest is best),
+	"latest mag" is the difference magnitude (if the difference flux is positive),
+	"since last det" is the time in days since the last Rubin deteciton of the object,
+        "event to first det" is the time in days from the event to the first Rubin detection,
                 </small>
         </div>
 

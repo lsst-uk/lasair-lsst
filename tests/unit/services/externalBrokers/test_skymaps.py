@@ -30,7 +30,7 @@ class SkymapTest(unittest.TestCase):
         # a database connection is not needed because the alerts are listed above
         database = None
 
-        dir = 'sample_hopskotch_output/LVK/MS260814i/20260814T080340_preliminary/'
+        dir = 'sample_hopskotch_output/LVK/MS260814i/20260814T080340_initial/'
         mma_event = {
             'mocfilename': dir + '/90.moc',
             'mapfilename': dir + '/map.fits',
