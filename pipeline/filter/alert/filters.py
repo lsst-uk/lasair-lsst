@@ -56,7 +56,7 @@ def run_query(query, msl):
     """
     email = query['email']
     topic = query['topic_name']
-    limit = 1000
+    limit = settings.KAFKA_MAXALERTS    # filter can output a result for EVERY alert
     sqlquery_real = query['real_sql']
 
     # in any case, 10 second timeout and limit the output
