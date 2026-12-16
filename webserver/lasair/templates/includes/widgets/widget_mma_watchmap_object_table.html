@@ -31,9 +31,9 @@
                                             <td><a href='{% url "object_detail" object.diaObjectId %}'>{{ object.diaObjectId }}</a></td>
 
                                         {% elif key == 'decl' %}
-                                            <td>{{object|keyvalue:key|floatformat:2 }}</td>
+                                            <td>{{object|keyvalue:key|floatformat:5 }}</td>
                                         {% elif key == 'ra' %}
-                                            <td>{{object|keyvalue:key|floatformat:2 }}</td>
+                                            <td>{{object|keyvalue:key|floatformat:5 }}</td>
                                         {% elif 'mjd' in key %}
                                             <td>{{object|keyvalue:key|floatformat:2 }}</td>
                                         {% elif 'mag' in key %}
