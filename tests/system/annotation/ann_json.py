@@ -47,7 +47,6 @@ if __name__ == "__main__":
     diaObjectId = get_diaObjectId()
 
     endpoint = f"https://api.{settings.LASAIR_URL}/api"
-    endpoint = f"https://{settings.LASAIR_URL}/api"
     print(f'using {endpoint}')
     L = lasair_client(settings.API_TOKEN, endpoint=endpoint)
 
