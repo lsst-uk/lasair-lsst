@@ -1,14 +1,30 @@
 import json, sys, math
 import numpy as np
-from .BBBCore import *
+import matplotlib.pyplot as plt
+from .BBB_bazin import fit_bazin, model_bazin
+from .BBB_exp import fit_exp, model_exp
 WL    = [0.380,     0.500,     0.620,     0.740,     0.880,     1.000, ]
 BANDS = ['u',       'g',       'r'  ,     'i'  ,     'z'  ,     'y'    ]
+color = ["#9900cc", "#3366ff", "#33cc33", "#ffcc00", "#ff0000", "#cc6600"]
 
 def mag2flux(mag, magerr, magzpsci):
     # flux in microJ
     flux =  math.pow(10, (magzpsci-mag)/2.5)
     fluxerr = magerr * flux * 0.92  # ln(10)/2.5
     return (flux, fluxerr)
+
+def D(lam, T):
+    hck = 14.387
+    q = np.exp(hck/(lam*T)) - 1
+    b = np.power(lam, -3.0) / q
+    return b
+
+def g_minus_r(T):
+    gband = 1
+    rband = 2
+    flux_ratio = D(WL[gband], T) / \
+                 D(WL[rband], T)
+    return -2.5 * math.log10(flux_ratio)
 
 # The LSST bands
 EXTCOEF   = {'u':4.145, 'g':3.237, 'r':2.273, 'i':1.684, 'z':1.323, 'y':1.088}
@@ -23,8 +39,8 @@ class BBB():
     def __init__(self, survey, nforced=4, ebv=0.0, A=10000, T=8, t0=-6, kr=1, kf=0.1, verbose=False):
         self.is_lsst = (survey == 'LSST')
         self.ebv = ebv
-        self.pexpit0 = [A, T, kr-kf]
-        self.pbazin0 = [A, T, t0, kr, kf]
+        self.pexpit0 = [T, kr, t0]
+        self.pbazin0 = [A, T, kr, kf, t0]
         self.nforced = nforced
         self.verbose = verbose
         np.seterr(all="ignore")
@@ -118,7 +134,7 @@ class BBB():
         npoint = len(lc['t'])
         objectId = lc['objectId']
     
-        dicte = fit_expit(tobs, lobs, fobs, self.pexpit0, verbose=self.verbose)
+        dicte = fit_exp(self.pexpit0, np.vstack((tobs, lobs)), fobs, verbose=self.verbose)
         if dicte:
             if self.verbose:
                 print('Expit: T= %.2f (g-r=%.3f), k=%.3f' % \
@@ -130,7 +146,7 @@ class BBB():
             except:
                 dicte['tns_name'] = ''
     
-        dictb = fit_bazin(tobs, lobs, fobs, self.pbazin0, verbose=self.verbose)
+        dictb = fit_bazin(self.pbazin0, np.vstack((tobs, lobs)), fobs, verbose=self.verbose)
         if dictb:
             if self.verbose:
                 print('Bazin: T=%.2f (g-r=%.3f), kr=%.3f, kf=%.3f' % \
@@ -175,7 +191,7 @@ class BBB():
         ax.scatter([0.0], [0.0], s = 180, marker = "D", color = 'black')
         trange = np.arange(min(tobs), max(tobs)+1, 1)
         
-        for iwl in range(nwl):
+        for iwl in range(len(WL)):
             tobs_    = []
             fobs_    = []
             fobserr_ = []
@@ -185,13 +201,14 @@ class BBB():
                     fobs_.append(fobs[i])
                     fobserr_.append(fobserr[i])
             ax.errorbar(tobs_, fobs_, yerr=fobserr_, fmt='o', color=color[iwl], label=BANDS[iwl])
+            w = np.array( [WL[iwl]]*len(trange) )
             if dictx:
                 if isbazin:
-                    fitb = [dictx['A'], dictx['T'], dictx['t0'], dictx['kr'], dictx['kf']]
-                    ax.plot(trange, bazin(trange, WL[iwl], fitb), color=color[iwl])
+                    fitb = [dictx['A'], dictx['T'], dictx['kr'], dictx['kf'], dictx['t0']]
+                    ax.plot(trange, model_bazin(fitb, np.vstack((trange, w))), color=color[iwl])
                 else:
-                    fite = [dictx['A'], dictx['T'], dictx['k']]
-                    ax.plot(trange, expit(trange, WL[iwl], fite), color=color[iwl])
+                    fite = [dictx['T'], dictx['k'], dictx['t0']]
+                    ax.plot(trange, model_exp(fite, np.vstack((trange, w))), color=color[iwl])
     
         fluxmin = max(1, np.min(fobs))
         fluxmax = np.max(fobs)
