@@ -50,8 +50,8 @@ class bazinExpBlackBody(FeatureGroup):
             return fdict
 
         # just take the new objects
-        if mjdnow() - self.alert['diaObject']['firstDiaSourceMjdTai'] < 30:
-            return fdict
+#        if mjdnow() - self.alert['diaObject']['firstDiaSourceMjdTai'] < 30:
+#            return fdict
 
         BE = BBB('LSST', nforced=4, ebv=self.alert['ebv'], \
                 A=1000, T=4, t0=6, kr=0.1, kf=0.01, verbose=False)

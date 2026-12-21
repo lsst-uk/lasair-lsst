@@ -465,7 +465,10 @@ class Filter:
         url = 'https://grafana.slac.stanford.edu/api/public/dashboards/26d8f1d4d48c40e9b9d9b490b43b7943/panels/29/query'
         response = requests.post(url, json=data)
         rj = json.loads(response.text)
-        rj = rj['results']['Alert Total']['frames'][0]['data']['values'][1][-1]
+        if rj and 'results' in rj:
+            rj = rj['results']['Alert Total']['frames'][0]['data']['values'][1][-1]
+        else:
+            rj = 0
         alerts_today = rj
         return alerts_today
     
