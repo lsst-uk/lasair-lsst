@@ -2,10 +2,16 @@
 import sys
 import json
 import math
+import time
 import numpy as np
 from .redshift import redshiftToDistance
 from .BBBEngine import BBB
 from features.FeatureGroup import FeatureGroup
+
+def mjdnow():
+    """ Current MJD
+    """
+    return time.time()/86400 + 40587.0;
 
 class bazinExpBlackBody(FeatureGroup):
     """Min and Max time of the diaSources"""
@@ -41,6 +47,10 @@ class bazinExpBlackBody(FeatureGroup):
             sherlock = None
 
         if not sherlock or not sherlock['classification'] in ['SN', 'NT', 'ORPHAN']:
+            return fdict
+
+        # just take the new objects
+        if mjdnow() - self.alert['diaObject']['firstDiaSourceMjdTai'] < 30:
             return fdict
 
         BE = BBB('LSST', nforced=4, ebv=self.alert['ebv'], \
