@@ -44,7 +44,7 @@ class bazinExpBlackBody(FeatureGroup):
             return fdict
 
         BE = BBB('LSST', nforced=4, ebv=self.alert['ebv'], \
-                A=1000, T=4, t0=6, kr=0.1, kf=0.01)
+                A=1000, T=4, t0=6, kr=0.1, kf=0.01, verbose=False)
         fit =  BE.make_fit(self.alert)
 #        if fit:
 #            filename = '/home/ubuntu/lsst_alerts2/' + str(self.alert['diaObjectId']) + 'a'

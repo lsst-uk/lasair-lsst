@@ -27,6 +27,8 @@ def dEdtau(k, tau):
 
 def model_exp(P, tlam):
     t,lam = tlam
+    return _model_exp(P, t, lam)
+def _model_exp(P, t, lam):
     T  = P[0]
     k  = P[1]
     t0 = P[2]

@@ -37,6 +37,8 @@ def dBdtau(kr, kf, tau):
 
 def model_bazin(P, tlam):
     t,lam = tlam
+    return _model_bazin(P, t, lam)
+def _model_bazin(P, t, lam):
     A  = P[0]
     T  = P[1]
     kr = P[2]

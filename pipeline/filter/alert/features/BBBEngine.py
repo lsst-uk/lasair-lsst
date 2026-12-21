@@ -1,8 +1,8 @@
 import json, sys, math
 import numpy as np
 import matplotlib.pyplot as plt
-from .BBB_bazin import fit_bazin, model_bazin
-from .BBB_exp import fit_exp, model_exp
+from .BBB_bazin import fit_bazin, _model_bazin
+from .BBB_exp import fit_exp, _model_exp
 WL    = [0.380,     0.500,     0.620,     0.740,     0.880,     1.000, ]
 BANDS = ['u',       'g',       'r'  ,     'i'  ,     'z'  ,     'y'    ]
 color = ["#9900cc", "#3366ff", "#33cc33", "#ffcc00", "#ff0000", "#cc6600"]
@@ -158,6 +158,20 @@ class BBB():
             except:
                 dictb['tns_name'] = ''
 
+            try:    # get peak information from fit
+                maxq = 0
+                maxwl = 0
+                for wl in WL:
+                    q = D(wl, dict['T'])
+                    if q > maxq:
+                        maxq = q
+                        maxwl = wl
+                tau = -math.log(dict['kf']/(dict['kr']-dict['kf'])) / dict['kr']
+                dict['peakTime'] = dict['t0'] + tau
+                dict['peakValue'] = _model_bazin(fit, dict['peakTime'], maxwl)
+            except:
+                pass
+
         if dicte:
             if dictb:
                 if dicte['AIC'] < dictb['AIC']:
@@ -205,10 +219,10 @@ class BBB():
             if dictx:
                 if isbazin:
                     fitb = [dictx['A'], dictx['T'], dictx['kr'], dictx['kf'], dictx['t0']]
-                    ax.plot(trange, model_bazin(fitb, np.vstack((trange, w))), color=color[iwl])
+                    ax.plot(trange, _model_bazin(fitb, trange, w), color=color[iwl])
                 else:
                     fite = [dictx['T'], dictx['k'], dictx['t0']]
-                    ax.plot(trange, model_exp(fite, np.vstack((trange, w))), color=color[iwl])
+                    ax.plot(trange, _model_exp(fite, trange, w), color=color[iwl])
     
         fluxmin = max(1, np.min(fobs))
         fluxmax = np.max(fobs)
