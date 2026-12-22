@@ -66,17 +66,3 @@ def fit_exp(P_init, tlam, fluxes, verbose=False):
     if dict['k'] > 2.0: return None
     dict['AIC'] = 100 + npoint*math.log(SSE/npoint) + 2*3
     return dict
-
-if __name__ == "__main__":
-    N = 20
-    noise = 0.01
-    t = np.random.uniform(-1, 3, N)      # times
-    lam = np.random.uniform(0.3, 0.8, N) # wavelengths
-    tlam = np.vstack((t, lam))
-    P_true = [6, 0.1, 1]
-    fluxes = model_exp(P_true, tlam) * (1 +  np.random.uniform(-noise, noise, N))
-    P_init = [4, 0.2, 1]
-    dict = fit_exp(P_init, tlam, fluxes)
-    print('init:', P_init)
-    print('true:', P_true)
-    print('found: ', dict)

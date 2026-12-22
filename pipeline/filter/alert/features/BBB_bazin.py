@@ -85,17 +85,3 @@ def fit_bazin(P_init, tlam, fluxes, verbose=False):
     if dict['kf'] > 2.0: return None
     dict['AIC'] = 100 + npoint*math.log(SSE/npoint) + 2*5
     return dict
-
-if __name__ == "__main__":
-    N = 20
-    noise = 0.01
-    t = np.random.uniform(-1, 10, N)      # times
-    lam = np.random.uniform(0.3, 0.8, N) # wavelengths
-    tlam = np.vstack((t, lam))
-    P_true = [10, 6, 0.4, 0.2, 1]
-    fluxes = model_bazin(P_true, tlam) * (1 +  np.random.uniform(-noise, noise, N))
-    P_init = [100, 8, 0.7, 0.3, 2]
-    dict = fit_bazin(P_init, tlam, fluxes)
-    print('init:', P_init)
-    print('true:', P_true)
-    print('found: ', dict)    
