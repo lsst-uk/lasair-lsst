@@ -35,12 +35,12 @@ class pair(FeatureGroup):
             BANDS = ['u',   'g',   'r',   'i',   'z',   'y'    ]
             i1 = BANDS.index(band1)
             i2 = BANDS.index(band2)
+            T = 12  # guess 12,000 kelvin
             if i1<i2:
                 fluxrat = flux1/flux2
             else:
                 (i1,i2)=(i2,i1)
                 fluxrat = flux2/flux1
-                T = 12  # guess 12,000 kelvin
             try:
                 magdiff = -2.5*math.log10(fluxrat)
             except:
