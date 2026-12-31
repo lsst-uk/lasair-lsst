@@ -442,7 +442,7 @@ class AnnotateListSerializer(serializers.Serializer):
             except Exception:
                 return {'error': "Bad JSON %s for annotation %d" % (cd, iann)}
 
-            if not isinstance(jdc, dict):
+            if not isinstance(jcd, dict):
                 return {'error': "Classdict must be a dict but %s in annotation %d is not" % (cd, iann)}
 
         # now actually put the annotations in the kafka
