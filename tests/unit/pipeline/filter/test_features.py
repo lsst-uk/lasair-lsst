@@ -15,6 +15,23 @@ from features import sherlock
 
 
 class FeatureTest(TestCase):
+    def test_pair_revisit_when_the_later_visit_is_bluer(self):
+        # #704: the temperature guess was only assigned in the else branch of
+        # compute_revisit, so a revisit whose later observation is in a bluer
+        # band raised UnboundLocalError and the colour features were dropped.
+        import alert.features.pair as pair_module
+
+        alert = {
+            'ebv': 0.0,
+            'diaSourcesList': [
+                {'psfFlux': 1000.0, 'midpointMjdTai': 60000.0, 'band': 'r'},
+                {'psfFlux': 1200.0, 'midpointMjdTai': 60000.0 + 10.0 / (24 * 60), 'band': 'g'},
+            ],
+        }
+        ret = pair_module.pair(alert, verbose=False).run()
+        self.assertIsNotNone(ret['latestPairColourTemp'])
+        self.assertEqual(ret['latestPairColourBands'], 'g-r')
+
     def test0_sherlock(self):
         # direct distance test
         alert = {
