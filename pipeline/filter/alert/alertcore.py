@@ -35,22 +35,22 @@ class AlertFilter(Filter):
         super().__init__(*args, **kwargs)
         self.sfd = None
         self.csv_attrs = {}
-
-    ### set up an AlertFilter, after setting up the Filter
-    def setup(self):
-        # get the Filter object set up 
-        super().setup()
-
-        # get the order of the attributes for all tables transferred by CSV
-        table_list = [
+        # all tables transferred by CSV
+        self.table_list = [
             'objects',
             'sherlock_classifications',
             'watchlist_hits',
             'area_hits',
             'mma_assoc',
         ]
+
+    ### set up an AlertFilter, after setting up the Filter
+    def setup(self):
+        # get the Filter object set up 
+        super().setup()
+
         try:
-            for table_name in table_list:
+            for table_name in self.table_list:
                 self.csv_attrs[table_name] = fetch_attrs(self.database_remote, table_name, log=self.log)
         except Exception as e:
             self.log.error('ERROR connecting to main database: %s' % str(e))
@@ -66,10 +66,8 @@ class AlertFilter(Filter):
     # this method will be called from above when a batch of messages is ready
     def setup_batch(self):
         # truncate local databases
-        self.execute_local_query('TRUNCATE TABLE objects')
-        self.execute_local_query('TRUNCATE TABLE sherlock_classifications')
-        self.execute_local_query('TRUNCATE TABLE watchlist_hits')
-        self.execute_local_query('TRUNCATE TABLE area_hits')
+        for table in self.table_list:
+            self.execute_local_query(f'TRUNCATE TABLE {table}')
 
         # set up the timers
         self.timers = {}
